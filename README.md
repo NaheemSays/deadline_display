@@ -11,6 +11,9 @@ A Home Assistant app that keeps a list of deadlines and shows it on e-paper disp
 | `deadline_board/app/starter.json` | The deadline types a brand-new installation starts with. |
 | `deadline_board/CHANGELOG.md` | What changed in each version. |
 | `repository.yaml` | Lets Home Assistant add this repository as an app repository. |
+| `tests/` | The test suites. `python3 tests/run_all.py` runs them all. Every case reference and name in them is invented. |
+| `tools/` | `make_pack.sh` builds the zip pack for installing from a copy of the files. |
+| `CLAUDE.md` | Notes for working on the project with Claude Code: how it fits together, its rules, how to test and release. |
 
 ## Installing
 
