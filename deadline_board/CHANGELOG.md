@@ -3,6 +3,7 @@
 ## 1.10.0 (28 December 2026)
 
 - **Extension buttons.** On the Edit or extend page, under Record an agreed extension, four buttons fill in the new date due: 7 days, 14 days, 21 days or 28 days after the date now due. The page then says which day that is, and says so when it is a Saturday, a Sunday or a bank holiday. Nothing is recorded until Extend is selected, and a date can still be typed by hand.
+- **A date typed with the wrong year.** A trial entered with a date in the first weeks of the year 1 made the page that followed fail, because there is no date 28 days earlier for the hearing fee. That page now opens and offers no hearing fee deadline. In the same way, a deadline entered with the year 9999 has only the extension buttons whose dates exist.
 - The display's own software is unchanged (1.3), and so are the pictures sent to the displays.
 
 ## 1.9.0 (14 December 2026)

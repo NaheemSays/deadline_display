@@ -3053,7 +3053,12 @@ class PageHandler(BaseHTTPRequestHandler):
         days = int(self.board.opt.get("hearing_fee_days") or 0)
         if not trial or trial.get("done") or not store.trial_type(trial["type"]) or days <= 0 or not self.editor:
             return ""
-        due = dt.date.fromisoformat(trial["date"]) - dt.timedelta(days=days)
+        try:
+            due = dt.date.fromisoformat(trial["date"]) - dt.timedelta(days=days)
+        except OverflowError:
+            # A trial typed with the year 1 by mistake: there is no date that many days earlier, so there is
+            # nothing to offer. The page must still open, so that the date can be seen and put right.
+            return ""
         fees = [i for i in store.live() if i["ref"] == trial["ref"] and "fee" in (i["type"] + " " + i["text"]).lower()]
         extra = ""
         if due.weekday() >= 5 or bank_holiday(due):
@@ -3495,7 +3500,12 @@ class PageHandler(BaseHTTPRequestHandler):
                     by = 0
                 offers, filled, said = "", "", ""
                 for days in EXTEND_DAYS:
-                    day = due + dt.timedelta(days=days)
+                    try:
+                        day = due + dt.timedelta(days=days)
+                    except OverflowError:
+                        # A date typed with the year 9999 by mistake: there is no date that many days later, so
+                        # there is no link for it. The page must still open, because it is where the date is put right.
+                        continue
                     odd = ("a " + day.strftime("%A")) if day.weekday() >= 5 else bank_holiday(day)
                     words = "Filled in %s, which is %d days after the date now due.%s Select Extend to record it." % (
                         long_date(day), days, (" That is %s." % odd) if odd else "")
@@ -3503,20 +3513,21 @@ class PageHandler(BaseHTTPRequestHandler):
                                '%d days</a>' % (self.base, it["id"], days, day.isoformat(), esc(words), days))
                     if days == by:
                         filled, said = day.isoformat(), words
+                choose = ('<p>Extend by%s</p><p class="note">Each fills in the date that many days after the date now '
+                          'due, %s. Nothing is recorded until you select Extend.</p>'
+                          % (offers, long_date(due))) if offers else ""
                 body = ('<form class="card" method="post" action="%s/edit"><input type="hidden" name="id" value="%d">'
                         '<h2>Correct the details</h2>%s<button>Save changes</button></form>'
                         '<form class="card" id="extend" method="post" action="%s/extend"><input type="hidden" name="id" '
                         'value="%d"><h2>Record an agreed extension</h2><label>New date due'
-                        '<input type="date" name="date" value="%s" required></label><button>Extend</button>'
-                        '<p>Extend by%s</p><p class="note">Each fills in the date that many days after the date now '
-                        'due, %s. Nothing is recorded until you select Extend.</p>'
+                        '<input type="date" name="date" value="%s" required></label><button>Extend</button>%s'
                         '<p class="msg" id="extend-says" aria-live="polite">%s</p>'
                         '<p class="note">The current date is kept as the original date.</p></form><script>%s</script>'
                         '<form class="card" method="post" action="%s/delete" onsubmit="return confirm(\'Delete this '
                         'deadline? Use Completed instead if it has been dealt with.\')"><input type="hidden" name="id" '
                         'value="%d"><h2>Entered by mistake?</h2><button class="danger">Delete'
                         '</button></form><p><a href="%s/">Back to the list</a></p>'
-                        % (self.base, it["id"], self.fields(it), self.base, it["id"], filled, offers, long_date(due),
+                        % (self.base, it["id"], self.fields(it), self.base, it["id"], filled, choose,
                            esc(said), EXTEND_JS, self.base, it["id"], self.base))
                 return self.page("", "Edit deadline", body, q)
             if path == "completed":

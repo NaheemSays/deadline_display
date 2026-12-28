@@ -19,9 +19,9 @@ The app's Screens page hands it out with the screen's name and Home Assistant's 
 already filled in. It is unchanged since pack 1.3, so a display that already runs display
 software 1.3 needs nothing doing.
 
-This pack changes one page of the app, Edit or extend. Coming from pack 1.8 or 1.9, the
-picture sent to the e-paper displays is the same, and no display redraws because of the
-update. Coming from pack 1.7 or earlier, the picture changes as pack 1.8 changed it (the
+This pack changes one page of the app, Edit or extend, and what follows when a trial is
+entered with a mistyped year. Coming from pack 1.8 or 1.9, the picture sent to the
+e-paper displays is the same, and no display redraws because of the update. Coming from pack 1.7 or earlier, the picture changes as pack 1.8 changed it (the
 four bands and their tabs), and the display redraws at its next check.
 
 NEW IN 1.10
@@ -31,6 +31,10 @@ NEW IN 1.10
   - The page then says which day that is, and says so when it is a Saturday, a Sunday
     or a bank holiday.
   - Nothing is recorded until Extend is selected. A date can still be typed by hand.
+  - A date typed with the wrong year. A trial entered with a date in the first weeks of
+    the year 1 made the page that followed fail. That page now opens, and offers no
+    hearing fee deadline. A deadline entered with the year 9999 has only the buttons
+    whose dates exist.
   - Full list: deadline_board\CHANGELOG.md, or the link at the foot of every page.
 
 UPDATING FROM AN EARLIER PACK

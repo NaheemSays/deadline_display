@@ -90,6 +90,22 @@ FAULTS_1_10 = [
      '      date.value = link.getAttribute("data-date");', '      date.value = links[0].getAttribute("data-date");'),
     ("stop", "the extension is recorded from the date now due plus a day",
      '                    it["date"] = new.isoformat()\n', '                    it["date"] = (new + dt.timedelta(days=1)).isoformat()\n'),
+    ("stop", "the Edit or extend page fails for a deadline dated in the last four weeks of the year 9999",
+     '                    try:\n                        day = due + dt.timedelta(days=days)\n                    except OverflowError:\n',
+     '                    try:\n                        day = due + dt.timedelta(days=days)\n                    except ZeroDivisionError:\n'),
+    ("stop", "a button with no date to give is offered anyway, with the last date there is",
+     '                        # there is no link for it. The page must still open, because it is where the date is put right.\n'
+     '                        continue\n',
+     '                        # there is no link for it. The page must still open, because it is where the date is put right.\n'
+     '                        day = dt.date.max\n'),
+    ("stop", "the line about the buttons shows when there is no button",
+     '% (offers, long_date(due))) if offers else ""', '% (offers, long_date(due)))'),
+    ("stop", "the page after adding a trial fails when the trial is dated in the first days of the year 1",
+     '            due = dt.date.fromisoformat(trial["date"]) - dt.timedelta(days=days)\n        except OverflowError:\n',
+     '            due = dt.date.fromisoformat(trial["date"]) - dt.timedelta(days=days)\n        except ZeroDivisionError:\n'),
+    ("stop", "no trial is offered its hearing fee deadline",
+     '            due = dt.date.fromisoformat(trial["date"]) - dt.timedelta(days=days)\n        except OverflowError:\n',
+     '            due = dt.date.fromisoformat(trial["date"]) - dt.timedelta(days=days * 400000)\n        except OverflowError:\n'),
 ]
 FAULTS = [("1_9_slow" if how == "slow" else "1_9", how, label, old, new) for how, label, old, new in FAULTS_1_9]
 FAULTS += [("1_10", how, label, old, new) for how, label, old, new in FAULTS_1_10]

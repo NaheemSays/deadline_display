@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -169,6 +170,21 @@ def post(path, user="nico", **fields):
         return urllib.parse.unquote(r.geturl())
 
 
+def fetch(path, user="nico", **fields):
+    """A page's status, its text and the address it ended at; sent as a form when fields are given. Unlike get
+    and post it does not stop the tests when the page fails, so that a page that fails is a failed check with a
+    name."""
+    headers = {"X-Remote-User-Name": user}
+    if fields:
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    req = urllib.request.Request(URL + path, data=urllib.parse.urlencode(fields).encode() if fields else None, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status, r.read().decode(), urllib.parse.unquote(r.geturl())
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8", "replace"), urllib.parse.unquote(e.geturl() or "")
+
+
 def card(page):
     """What the extension card of an Edit or extend page holds: the value in its date box, its four
     buttons as [(days on the button, address, date it fills in, what it then says)], and the note shown."""
@@ -263,6 +279,40 @@ try:
     ok("every page opens", "Deadline board 1.10.0." in get(path)[0], path)
     changes = get("/changes")[0]
     ok("the What changed page describes 1.10.0", "<h2>1.10.0 (28 December 2026)</h2>" in changes and "<b>Extension buttons.</b>" in changes)
+
+    # Dates typed with the wrong year. The first and the last dates there are, are 1 January of the year 1 and
+    # 31 December 9999, and counting days past either end must not stop a page opening: the Edit or extend page
+    # is where a mistyped date is put right.
+    post("/add", date="9999-12-10", ref="123422.001", text="Made-up year 9999 deadline", type="Other")
+    post("/add", date="9999-12-31", ref="123423.001", text="Made-up last day deadline", type="Other")
+    far = {i["text"]: i["id"] for i in saved()["items"] if i["date"].startswith("9999")}
+    code, page, _ = fetch("/edit?id=%d" % far["Made-up year 9999 deadline"])
+    links = card(page)[1] if code == 200 else []
+    ok("a deadline dated 10 December 9999 by mistake: its page opens, with the three buttons that have a date to give",
+       code == 200 and [(d, date) for d, _, date, _ in links] == [(7, "9999-12-17"), (14, "9999-12-24"), (21, "9999-12-31")]
+       and "<h2>Correct the details</h2>" in page and "<h2>Entered by mistake?</h2>" in page, (code, links))
+    code, page, _ = fetch("/edit?id=%d&by=28" % far["Made-up year 9999 deadline"])
+    ok("... and the address of the button that is not there fills nothing in", code == 200 and card(page)[:3:2] == ("", ""), code)
+    code, page, _ = fetch("/edit?id=%d&by=7" % far["Made-up last day deadline"])
+    form = card(page)[3] if code == 200 else ""
+    ok("a deadline dated 31 December 9999: its page opens with no buttons and no line about them, and the date can still be corrected",
+       code == 200 and card(page)[:3] == ("", [], "") and "Extend by" not in form and "Each fills in" not in form
+       and "<h2>Correct the details</h2>" in page and "<h2>Entered by mistake?</h2>" in page, (code, form[:300]))
+    post("/edit", id=str(far["Made-up last day deadline"]), date="2026-12-31", ref="123423.001", text="Made-up last day deadline", type="Other")
+    links = card(get("/edit?id=%d" % far["Made-up last day deadline"])[0])[1]
+    ok("... and once it is corrected to Thursday 31 December 2026 its four buttons are there",
+       item(far["Made-up last day deadline"])["date"] == "2026-12-31" and dt.date(2026, 12, 31).strftime("%A") == "Thursday"
+       and [date for _, _, date, _ in links] == ["2027-01-07", "2027-01-14", "2027-01-21", "2027-01-28"], links)
+    code, page, landed = fetch("/add", date="0001-01-05", ref="123424.001", text="Made-up year 1 trial", type="Trial")
+    ok("a trial dated 5 January of the year 1 by mistake: it is added and the page that follows opens, with no hearing fee "
+       "deadline offered, because there is no date 28 days earlier",
+       code == 200 and "offer=" in landed and "msg=Added." in landed and "Made-up year 1 trial" in page
+       and "Add the hearing fee deadline too?" not in page, (code, landed))
+    code, page, landed = fetch("/add", date="2027-04-14", ref="123425.001", text="Made-up trial", type="Trial")
+    ok("an ordinary trial is still offered its hearing fee deadline: 28 days before Wednesday 14 April 2027 is Wednesday 17 March 2027",
+       code == 200 and "Add the hearing fee deadline too?" in page and "28 days earlier is <b>Wed 17.03.27</b>." in page
+       and dt.date(2027, 4, 14) - dt.date(2027, 3, 17) == dt.timedelta(days=28)
+       and dt.date(2027, 4, 14).strftime("%A") == "Wednesday" == dt.date(2027, 3, 17).strftime("%A"), (code, landed))
 finally:
     app.terminate()
     app.wait()
