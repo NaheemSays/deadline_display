@@ -1,0 +1,368 @@
+{
+ "next_id": 11,
+ "items": [
+  {
+   "id": 1,
+   "date": "2026-12-01",
+   "ref": "123452.001",
+   "text": "Serve witness statements",
+   "type": "Witness statements",
+   "orig": null,
+   "done": false,
+   "added_by": "Nico Example",
+   "added_at": "2026-12-01T23:35:52"
+  },
+  {
+   "id": 2,
+   "date": "2026-12-03",
+   "ref": "123454.001",
+   "text": "Pay hearing fee",
+   "type": "Court fee",
+   "orig": null,
+   "done": false,
+   "added_by": "Nico Example",
+   "added_at": "2026-12-01T23:35:52"
+  },
+  {
+   "id": 3,
+   "date": "2026-12-07",
+   "ref": "123456.001",
+   "text": "Reply to points of dispute",
+   "type": "Other",
+   "orig": "2026-11-23",
+   "done": false,
+   "added_by": "Nico Example",
+   "added_at": "2026-12-01T23:35:52"
+  },
+  {
+   "id": 4,
+   "date": "2026-12-18",
+   "ref": "123451.001",
+   "text": "Expert report due",
+   "type": "Expert report",
+   "orig": null,
+   "done": false,
+   "added_by": "Nico Example",
+   "added_at": "2026-12-01T23:35:52"
+  },
+  {
+   "id": 5,
+   "date": "2027-02-12",
+   "ref": "123460.001",
+   "text": "Limitation expires",
+   "type": "Limitation",
+   "orig": null,
+   "done": false,
+   "added_by": "Nico Example",
+   "added_at": "2026-12-01T23:35:52"
+  },
+  {
+   "id": 6,
+   "date": "2026-12-09",
+   "ref": "123458.001",
+   "text": "CCMC at Manchester",
+   "type": "CCMC hearing",
+   "orig": null,
+   "done": false,
+   "added_by": "Nico Example",
+   "added_at": "2026-12-01T23:35:52"
+  },
+  {
+   "id": 7,
+   "date": "2026-11-27",
+   "ref": "123457.001",
+   "text": "Lodge dates of availability",
+   "type": "Other",
+   "orig": null,
+   "done": true,
+   "added_by": "Nico Example",
+   "added_at": "2026-12-01T23:35:52",
+   "done_by": "Nico Example",
+   "done_at": "2026-12-01T23:35:52"
+  },
+  {
+   "id": 8,
+   "date": "2027-01-29",
+   "ref": "123453.001",
+   "text": "Trial at Manchester CJC",
+   "type": "Trial",
+   "orig": null,
+   "done": false,
+   "added_by": "Nico Example",
+   "added_at": "2026-12-01T23:35:55"
+  },
+  {
+   "id": 9,
+   "date": "2027-01-01",
+   "ref": "123453.001",
+   "text": "Pay hearing fee",
+   "type": "Court fee",
+   "orig": null,
+   "done": false,
+   "added_by": "Nico Example",
+   "added_at": "2026-12-01T23:35:55"
+  },
+  {
+   "id": 10,
+   "date": "2027-03-06",
+   "ref": "123462.001",
+   "text": "Trial",
+   "type": "Trial",
+   "orig": null,
+   "done": false,
+   "added_by": "Nico Example",
+   "added_at": "2026-12-01T23:35:55"
+  }
+ ],
+ "history": [
+  {
+   "at": "2026-12-01T23:35:52",
+   "by": "Nico Example",
+   "what": "Added 123452.001 Serve witness statements (Witness statements, due 01.12.26)"
+  },
+  {
+   "at": "2026-12-01T23:35:52",
+   "by": "Nico Example",
+   "what": "Added 123454.001 Pay hearing fee (Court fee, due 03.12.26)"
+  },
+  {
+   "at": "2026-12-01T23:35:52",
+   "by": "Nico Example",
+   "what": "Added 123456.001 Reply to points of dispute (Other, due 07.12.26)"
+  },
+  {
+   "at": "2026-12-01T23:35:52",
+   "by": "Nico Example",
+   "what": "Added 123451.001 Expert report due (Expert report, due 18.12.26)"
+  },
+  {
+   "at": "2026-12-01T23:35:52",
+   "by": "Nico Example",
+   "what": "Added 123460.001 Limitation expires (Limitation, due 12.02.27)"
+  },
+  {
+   "at": "2026-12-01T23:35:52",
+   "by": "Nico Example",
+   "what": "Added 123458.001 CCMC at Manchester (CCMC hearing, due 09.12.26)"
+  },
+  {
+   "at": "2026-12-01T23:35:52",
+   "by": "Nico Example",
+   "what": "Added 123457.001 Lodge dates of availability (Other, due 27.11.26)"
+  },
+  {
+   "at": "2026-12-01T23:35:52",
+   "by": "Nico Example",
+   "what": "Completed 123457.001 Lodge dates of availability (Other, due 27.11.26)"
+  },
+  {
+   "at": "2026-12-01T23:35:53",
+   "by": "Deadline board",
+   "what": "Added the new types Defence, Directions Questionnaire, Hire, Medical"
+  },
+  {
+   "at": "2026-12-01T23:35:55",
+   "by": "Nico Example",
+   "what": "Added 123453.001 Trial at Manchester CJC (Trial, due 29.01.27)"
+  },
+  {
+   "at": "2026-12-01T23:35:55",
+   "by": "Nico Example",
+   "what": "Added 123453.001 Pay hearing fee (Court fee, due 01.01.27)"
+  },
+  {
+   "at": "2026-12-01T23:35:55",
+   "by": "Nico Example",
+   "what": "Added 123462.001 Trial (Trial, due 06.03.27)"
+  },
+  {
+   "at": "2026-12-01T23:36:58",
+   "by": "Nico Example",
+   "what": "Added the dashboard Trials and hearings (Trial, CCMC hearing, Application hearing, Other hearing)"
+  },
+  {
+   "at": "2026-12-01T23:36:58",
+   "by": "Nico Example",
+   "what": "Added the dashboard Fees & limitation (Court fee, Limitation)"
+  },
+  {
+   "at": "2026-12-01T23:36:58",
+   "by": "Nico Example",
+   "what": "Added the dashboard All (Hire)"
+  },
+  {
+   "at": "2026-12-01T23:41:09",
+   "by": "unknown user",
+   "what": "Downloaded the list as Deadlines 2026-12-01 2341.xlsx (9 live, 1 completed)"
+  },
+  {
+   "at": "2026-12-01T23:41:09",
+   "by": "unknown user",
+   "what": "Downloaded the list as Deadlines 2026-12-01 2341.xlsx (9 live, 1 completed)"
+  }
+ ],
+ "dashboards": [
+  {
+   "key": "trials_and_hearings",
+   "name": "Trials and hearings",
+   "types": [
+    "Trial",
+    "CCMC hearing",
+    "Application hearing",
+    "Other hearing"
+   ]
+  },
+  {
+   "key": "fees_limitation",
+   "name": "Fees & limitation",
+   "types": [
+    "Court fee",
+    "Limitation"
+   ]
+  },
+  {
+   "key": "all_2",
+   "name": "All",
+   "types": [
+    "Hire"
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "Limitation",
+   "family": "Limitation",
+   "colour": "Red",
+   "label": "Limitation"
+  },
+  {
+   "name": "Trial",
+   "family": "Trial and hearings",
+   "colour": "Black",
+   "label": "Trial"
+  },
+  {
+   "name": "CCMC hearing",
+   "family": "Trial and hearings",
+   "colour": "Black",
+   "label": "CCMC"
+  },
+  {
+   "name": "Application hearing",
+   "family": "Trial and hearings",
+   "colour": "Black",
+   "label": "App. hearing"
+  },
+  {
+   "name": "Other hearing",
+   "family": "Trial and hearings",
+   "colour": "Black",
+   "label": "Hearing"
+  },
+  {
+   "name": "Court fee",
+   "family": "Fees",
+   "colour": "Blue",
+   "label": "Fees"
+  },
+  {
+   "name": "Witness statements",
+   "family": "Statements and disclosure",
+   "colour": "Green",
+   "label": "Statements"
+  },
+  {
+   "name": "Disclosure",
+   "family": "Statements and disclosure",
+   "colour": "Green",
+   "label": "Disclosure"
+  },
+  {
+   "name": "Expert report",
+   "family": "Experts",
+   "colour": "Yellow",
+   "label": "Expert report"
+  },
+  {
+   "name": "Questions to experts",
+   "family": "Experts",
+   "colour": "Yellow",
+   "label": "Expert Qs"
+  },
+  {
+   "name": "Responses from experts",
+   "family": "Experts",
+   "colour": "Yellow",
+   "label": "Expert reply"
+  },
+  {
+   "name": "Joint report",
+   "family": "Experts",
+   "colour": "Yellow",
+   "label": "Joint report"
+  },
+  {
+   "name": "Agree locus plans",
+   "family": "Other",
+   "colour": "Outlined",
+   "label": "Locus plans"
+  },
+  {
+   "name": "Updated schedule",
+   "family": "Other",
+   "colour": "Outlined",
+   "label": "Upd. schedule"
+  },
+  {
+   "name": "Defence",
+   "family": "Defence and directions",
+   "colour": "Green",
+   "label": "Defence"
+  },
+  {
+   "name": "Directions Questionnaire",
+   "family": "Defence and directions",
+   "colour": "Green",
+   "label": "DQ"
+  },
+  {
+   "name": "Hire",
+   "family": "Hire",
+   "colour": "Blue",
+   "label": "Hire"
+  },
+  {
+   "name": "Medical",
+   "family": "Experts",
+   "colour": "Yellow",
+   "label": "Medical"
+  },
+  {
+   "name": "Other",
+   "family": "Other",
+   "colour": "Outlined",
+   "label": "Other"
+  }
+ ],
+ "defaults_offered": [
+  "Limitation",
+  "Trial",
+  "CCMC hearing",
+  "Application hearing",
+  "Other hearing",
+  "Court fee",
+  "Witness statements",
+  "Disclosure",
+  "Expert report",
+  "Questions to experts",
+  "Responses from experts",
+  "Joint report",
+  "Agree locus plans",
+  "Updated schedule",
+  "Other",
+  "Defence",
+  "Directions Questionnaire",
+  "Hire",
+  "Medical"
+ ]
+}
