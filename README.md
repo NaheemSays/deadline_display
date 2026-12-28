@@ -14,11 +14,13 @@ A Home Assistant app that keeps a list of deadlines and shows it on e-paper disp
 
 ## Installing
 
-1. In Home Assistant, open the app store's menu, choose Repositories and add this repository's address.
+From this repository. Home Assistant fetches it without signing in, so this needs the repository to be public:
+
+1. In Home Assistant, open the app store's menu, choose Repositories and add `https://github.com/NaheemSays/deadline_display`.
 2. Install **Deadline board**, start it, and open **Deadlines** in the sidebar.
 3. Open the **Screens** page and connect a screen as it describes.
 
-Without GitHub: copy the `deadline_board` folder into Home Assistant's `addons` share, then install it from the app store's Local apps.
+From a copy of the files, which also works while the repository is private: copy the `deadline_board` folder into Home Assistant's `addons` share, then install it from the app store's Local apps.
 
 ## Moving an installation from a local copy to this repository
 
@@ -41,15 +43,9 @@ Home Assistant treats the local copy and the copy from a repository as two diffe
 
 The pages and pictures on port 8080 need no sign-in. Anyone on the same network can open them.
 
-## Publishing a barebones copy
+## The starter deadline types
 
-`deadline_board/app/starter.json` holds the deadline types of the firm the app was written for. To publish without them, copy `deadline_board/app/starter.barebones.json` over it. An installation that already has a list keeps all its types after that: the starter file is only read to start a new list.
-
-## Before publishing
-
-- Fill in `repository.yaml`: the repository's address and the maintainer's name.
-- Choose a licence and add it as a file called `LICENSE`. None is included.
-- Decide whether to publish with the full starter types or the barebones file.
+`deadline_board/app/starter.json` holds the deadline types of the firm the app was written for. A brand-new installation starts with them. For a copy that starts with the single type Other instead, copy `deadline_board/app/starter.barebones.json` over it. An installation that already has a list keeps all its types either way: the starter file is only read to start a new list.
 
 ## Fonts
 
