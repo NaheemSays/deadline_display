@@ -120,7 +120,7 @@ STYLES = {
 }
 DEFAULT_STYLE = "terminus"
 TERMINUS_H = ["##...##"] * 4 + ["#######"] + ["##...##"] * 5      # its capital H at 16 pixels
-VERSION = "1.9.0"                  # the same as config.yaml and the first heading of CHANGELOG.md
+VERSION = "1.10.0"                 # the same as config.yaml and the first heading of CHANGELOG.md
 # A type's tag has a background and an outline, each one of TAG_COLOURS: the screen's six inks, or a
 # mixed colour made of two of them (colours.py).
 STARTER = os.path.join(HERE, "starter.json")
@@ -2588,7 +2588,7 @@ input[type=checkbox]{display:inline;margin:0 6px 0 0;padding:0;vertical-align:mi
 input[type=text].wide{width:300px}button{padding:7px 12px;font-size:14px;border:1px solid #1c1c1c;background:#1c1c1c;color:#fff;border-radius:3px;cursor:pointer}
 button.quiet{background:#fff;color:#1c1c1c}button.danger{background:#b4281e;border-color:#b4281e}
 a.button{display:inline-block;padding:7px 12px;font-size:14px;border:1px solid #1c1c1c;background:#1c1c1c;color:#fff;border-radius:3px;text-decoration:none}
-.msg{background:#fff7d6;border:1px solid #e2c200;padding:8px 12px;margin:0 0 12px}.err{background:#fde9e7;border-color:#b4281e}
+.msg{background:#fff7d6;border:1px solid #e2c200;padding:8px 12px;margin:0 0 12px}.msg:empty{display:none}.err{background:#fde9e7;border-color:#b4281e}
 .late{color:#b4281e;font-weight:bold}.note{color:#555;font-size:13px}img.screen{display:block;border:1px solid #9a9a94;margin:0 0 12px;max-width:100%}
 .chips{margin:0 0 6px}.chips a{display:inline-block;padding:5px 12px;margin:0 6px 8px 0;border:1px solid #1c1c1c;border-radius:14px;text-decoration:none;color:#1c1c1c;background:#fff;font-weight:bold;font-size:13px}
 .chips a.on{background:#1c1c1c;color:#fff}
@@ -2841,6 +2841,37 @@ def esc(v):
 
 def uk(text):
     return dt.date.fromisoformat(text).strftime("%a %d.%m.%y") if text else ""
+
+
+def long_date(day):
+    """A date in words, for example Mon 11 January 2027."""
+    return "%s %d %s" % (day.strftime("%a"), day.day, day.strftime("%B %Y"))
+
+
+# The Edit or extend page offers to fill in the new date due this many days after the date now due.
+EXTEND_DAYS = (7, 14, 21, 28)
+# The offers are links, so that they also work with scripts off (the page comes back with the date filled
+# in). With scripts on, this fills the date in on the spot. Either way nothing is recorded until Extend is
+# selected. A date then typed by hand takes the note away, because it no longer describes the date.
+EXTEND_JS = """
+(function () {
+  var form = document.getElementById("extend"), says = document.getElementById("extend-says"), date, links, i;
+  if (!form || !says || !form.querySelectorAll) { return; }
+  date = form.elements.date;
+  links = form.querySelectorAll("a[data-date]");
+  function fill(link) {
+    return function (e) {
+      if (e && e.preventDefault) { e.preventDefault(); }
+      date.value = link.getAttribute("data-date");
+      while (says.firstChild) { says.removeChild(says.firstChild); }
+      says.appendChild(document.createTextNode(link.getAttribute("data-says")));
+      return false;
+    };
+  }
+  for (i = 0; i < links.length; i++) { links[i].onclick = fill(links[i]); }
+  date.oninput = date.onchange = function () { while (says.firstChild) { says.removeChild(says.firstChild); } };
+}());
+"""
 
 
 def uploaded_file(content_type, body):
@@ -3456,17 +3487,37 @@ class PageHandler(BaseHTTPRequestHandler):
                 it = store.find(int(q.get("id", ["0"])[0] or 0))
                 if not it or it.get("done") or not self.editor:
                     return self.go("", err="That deadline is not available to edit.")
+                # An agreed extension is usually so many days from the date now due: four links fill that date in.
+                due = dt.date.fromisoformat(it["date"])
+                try:
+                    by = int(q.get("by", ["0"])[0])
+                except ValueError:
+                    by = 0
+                offers, filled, said = "", "", ""
+                for days in EXTEND_DAYS:
+                    day = due + dt.timedelta(days=days)
+                    odd = ("a " + day.strftime("%A")) if day.weekday() >= 5 else bank_holiday(day)
+                    words = "Filled in %s, which is %d days after the date now due.%s Select Extend to record it." % (
+                        long_date(day), days, (" That is %s." % odd) if odd else "")
+                    offers += (' <a class="button quiet" href="%s/edit?id=%d&amp;by=%d" data-date="%s" data-says="%s">'
+                               '%d days</a>' % (self.base, it["id"], days, day.isoformat(), esc(words), days))
+                    if days == by:
+                        filled, said = day.isoformat(), words
                 body = ('<form class="card" method="post" action="%s/edit"><input type="hidden" name="id" value="%d">'
                         '<h2>Correct the details</h2>%s<button>Save changes</button></form>'
-                        '<form class="card" method="post" action="%s/extend"><input type="hidden" name="id" value="%d">'
-                        '<h2>Record an agreed extension</h2><label>New date due'
-                        '<input type="date" name="date" required></label><button>Extend</button>'
-                        '<p class="note">The current date is kept as the original date.</p></form>'
+                        '<form class="card" id="extend" method="post" action="%s/extend"><input type="hidden" name="id" '
+                        'value="%d"><h2>Record an agreed extension</h2><label>New date due'
+                        '<input type="date" name="date" value="%s" required></label><button>Extend</button>'
+                        '<p>Extend by%s</p><p class="note">Each fills in the date that many days after the date now '
+                        'due, %s. Nothing is recorded until you select Extend.</p>'
+                        '<p class="msg" id="extend-says" aria-live="polite">%s</p>'
+                        '<p class="note">The current date is kept as the original date.</p></form><script>%s</script>'
                         '<form class="card" method="post" action="%s/delete" onsubmit="return confirm(\'Delete this '
                         'deadline? Use Completed instead if it has been dealt with.\')"><input type="hidden" name="id" '
                         'value="%d"><h2>Entered by mistake?</h2><button class="danger">Delete'
                         '</button></form><p><a href="%s/">Back to the list</a></p>'
-                        % (self.base, it["id"], self.fields(it), self.base, it["id"], self.base, it["id"], self.base))
+                        % (self.base, it["id"], self.fields(it), self.base, it["id"], filled, offers, long_date(due),
+                           esc(said), EXTEND_JS, self.base, it["id"], self.base))
                 return self.page("", "Edit deadline", body, q)
             if path == "completed":
                 done = sorted((i for i in store.data["items"] if i.get("done")),

@@ -2,7 +2,7 @@
 
 Keeps a deadline list and shows it on e-paper displays, TV screens and Home Assistant dashboards.
 
-- **Deadlines page** in the Home Assistant sidebar: add, correct, extend and complete deadlines. Every change is recorded on the History page with the person's name. When a trial is added, the page offers a hearing fee deadline 28 days earlier.
+- **Deadlines page** in the Home Assistant sidebar: add, correct, extend and complete deadlines. Every change is recorded on the History page with the person's name. When a trial is added, the page offers a hearing fee deadline 28 days earlier. When an extension is recorded, buttons fill in the date 7, 14, 21 or 28 days after the date now due.
   - *Several deadlines for one case*: the button under Add a deadline opens a window that takes one case reference and a row for each deadline, up to 30. Nothing is added unless every row filled in can be accepted.
   - *Sorting and filtering*: select a column heading to sort the list by it. The filter above the list narrows it by case reference, words in the deadline, type and dates due, and a yellow line says when a filter hides deadlines. Both are remembered for half an hour after they were last used, and change the page only, never the displays. The Completed page sorts and filters the same way.
   - The black bar with the page links stays at the top of the window while any page of the app scrolls.

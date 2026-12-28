@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 (28 December 2026)
+
+- **Extension buttons.** On the Edit or extend page, under Record an agreed extension, four buttons fill in the new date due: 7 days, 14 days, 21 days or 28 days after the date now due. The page then says which day that is, and says so when it is a Saturday, a Sunday or a bank holiday. Nothing is recorded until Extend is selected, and a date can still be typed by hand.
+- The display's own software is unchanged (1.3), and so are the pictures sent to the displays.
+
 ## 1.9.0 (14 December 2026)
 
 - **Two timings for a TV.** A list too long for a TV is split into pages. Until now every page stayed for the same time. Now the first page, which holds the most urgent deadlines, has a time of its own. There are two settings: Seconds on the first page, and Seconds on each page after it. Each can be from 5 to 3600.
