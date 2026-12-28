@@ -1,0 +1,42 @@
+configuration:
+  office_days:
+    name: Office days
+    description: Days on which the display checks for changes through the day. On other days it checks once, at the start time. They also decide which day counts as the next working day.
+  office_start:
+    name: First check of the day
+    description: Time of the first check, as HH:MM.
+  office_end:
+    name: Last check of the day
+    description: After this time the display sleeps until the next first check.
+  battery_minutes:
+    name: Minutes between checks on battery
+    description: How often a display checks for changes while it runs on its battery. Shorter is fresher but uses more battery.
+  plugged_minutes:
+    name: Minutes between checks on USB power
+    description: How often a display checks while it is plugged in. Needs the display software from pack 1.3 or later on the display.
+  this_week_days:
+    name: Days counted as this week, after the next working day
+    description: "Deadlines due in this many days after the next working day get the middle text size and the tab for this week, which is amber unless another colour is chosen on the Types page. Today and the next working day have tabs of their own. Enter 0 for no such days."
+  next_week_days:
+    name: Days counted as next week
+    description: "Deadlines due in this many days after those get the tab for next week, which is gold unless another colour is chosen on the Types page. Enter 0 for no such days."
+  hearing_fee_days:
+    name: Hearing fee, days before trial
+    description: When a trial is added, the page offers a hearing fee deadline this many days earlier. Enter 0 to switch the offer off.
+  tag_outline:
+    name: Outline thickness of type tags (pixels)
+    description: How thick the outline of a type's tag is drawn on the display, from 1 to 4 pixels.
+  low_battery_volts:
+    name: Low battery warning (volts)
+    description: Below this voltage the screen shows Battery low.
+  editors:
+    name: People who may change the list
+    description: Home Assistant usernames. Leave empty to let every signed-in user change the list.
+  keep_display_awake:
+    name: Keep the display awake
+    description: Switch on only while updating the display's software over Wi-Fi. It stops the display sleeping, which drains the battery.
+  font:
+    name: Lettering on the e-paper screens
+    description: Terminus is a pixel font drawn for screens that cannot smooth their lettering. DejaVu is the lettering used before version 1.5.
+network:
+  8080/tcp: Pictures and pages for the screens (read-only)

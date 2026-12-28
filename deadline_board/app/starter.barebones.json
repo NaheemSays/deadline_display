@@ -1,0 +1,11 @@
+{
+ "about": [
+  "A starter list with one type, for a published copy of the app.",
+  "To use it, copy this file over starter.json. A new installation then starts with the type Other and makes its own types.",
+  "An installation that already has a list keeps all its types: this file takes nothing away from it."],
+ "types": [
+  ["Other", "Other", "White", "Black", "Other"]
+ ],
+ "first_types": [],
+ "changes": []
+}

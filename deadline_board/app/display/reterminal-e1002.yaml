@@ -1,0 +1,550 @@
+# Deadline display: Seeed reTerminal E1002. Display software 1.3, for app 1.3.
+#
+# The display wakes on a timetable set by the Deadline board app, asks whether
+# the list has changed, redraws only if it has, and goes back to sleep. With
+# each check it tells the app whether it is on USB power, and the app answers
+# with a shorter wait for a display that is plugged in.
+#
+#   Green button     refresh: check now and redraw the screen
+#   White buttons    next page and previous page
+#
+# ONE VALUE TO FILL IN: replace HOME-ASSISTANT-IP below with the address of
+# your Home Assistant, for example 192.168.1.50
+# The Wi-Fi name and password go in the ESPHome builder's Secrets file as
+# wifi_ssid and wifi_password.
+#
+# FOR AN EXTRA DISPLAY ONLY: change the two lines after board_url.
+#   display_name  each display needs its own, for example deadline-display-2
+#   dashboard     the short name of a dashboard, as given on the app's
+#                 Dashboards page, to show only that dashboard's types.
+#                 Left empty, the display shows every deadline.
+#
+# ONLY IF THE WHITE BUTTONS TURN THE PAGES THE WRONG WAY ROUND: change
+# white_buttons_swapped from "false" to "true".
+
+substitutions:
+  board_url: "http://HOME-ASSISTANT-IP:8080"
+  display_name: "deadline-display"
+  dashboard: ""
+  white_buttons_swapped: "false"
+
+esphome:
+  name: ${display_name}
+  friendly_name: ${display_name}
+  includes:
+    - "<driver/rtc_io.h>"
+  on_boot:
+    - priority: 600
+      then:
+        - output.turn_on: battery_enable
+        - lambda: |-
+            // What woke the display decides what it does next.
+            //   wake: 0 switched on or reset, 1 timetable, 2 green button,
+            //         3 white button (next page), 4 white button (previous page),
+            //         6 a white button, but not clear which
+            const bool swapped = ${white_buttons_swapped};
+            auto cause = esp_sleep_get_wakeup_cause();
+            id(turn) = 0;
+            id(redraw) = false;
+            id(by_button) = false;
+            if (cause == ESP_SLEEP_WAKEUP_TIMER) {
+              id(wake) = 1;
+              id(white_run) = 0;
+            } else if (cause == ESP_SLEEP_WAKEUP_EXT0) {
+              id(wake) = 2;                          // green: refresh
+              id(redraw) = true;
+              id(by_button) = true;
+              id(white_run) = 0;
+              id(whites_off) = false;
+            } else if (cause == ESP_SLEEP_WAKEUP_EXT1) {
+              uint64_t pins = esp_sleep_get_ext1_wakeup_status();
+              bool right = (pins & (1ULL << 4)) != 0;   // GPIO4, the right white button
+              bool left = (pins & (1ULL << 5)) != 0;    // GPIO5, the left white button
+              id(by_button) = true;
+              if (right == left) {
+                id(wake) = 6;
+              } else if (right != swapped) {
+                id(wake) = 3;
+                id(turn) = 1;
+              } else {
+                id(wake) = 4;
+                id(turn) = -1;
+              }
+              // A button that is stuck down would wake the display again and again and
+              // flatten the battery. After 20 white-button wake-ups in a row the white
+              // buttons are left switched off until the green button is pressed.
+              id(white_run) += 1;
+              if (id(white_run) >= 20) id(whites_off) = true;
+            } else {
+              id(wake) = 0;                          // switched on or reset: draw afresh
+              id(shown_version) = 0;
+              id(misses) = 5;                        // and say so at once if there is no answer
+              id(warned) = false;
+              id(white_run) = 0;
+              id(whites_off) = false;
+            }
+    - priority: -100
+      then:
+        - delay: 300ms
+        - component.update: battery_voltage
+        - wait_until:
+            condition:
+              wifi.connected:
+            timeout: 40s
+        - if:
+            condition:
+              wifi.connected:
+            then:
+              - script.execute: ask_board
+            else:
+              - lambda: 'id(no_wifi) = true;'
+              - script.execute: no_contact
+  on_shutdown:
+    - then:
+        - lambda: |-
+            // Runs just before every sleep. The buttons connect their pins to ground when
+            // pressed, so each pin needs its pull-up resistor kept on while the display
+            // sleeps. The green button's wake-up itself is set under deep_sleep below.
+            rtc_gpio_pullup_en(GPIO_NUM_3);
+            rtc_gpio_pulldown_dis(GPIO_NUM_3);
+            // This lets the two white buttons wake the display too.
+            if (!id(whites_off)) {
+              rtc_gpio_pullup_en(GPIO_NUM_4);
+              rtc_gpio_pulldown_dis(GPIO_NUM_4);
+              rtc_gpio_pullup_en(GPIO_NUM_5);
+              rtc_gpio_pulldown_dis(GPIO_NUM_5);
+              esp_sleep_pd_config(ESP_PD_DOMAIN_RTC_PERIPH, ESP_PD_OPTION_ON);
+              esp_sleep_enable_ext1_wakeup((1ULL << 4) | (1ULL << 5), ESP_EXT1_WAKEUP_ANY_LOW);
+            }
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+
+api:
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  fast_connect: true
+
+http_request:
+  verify_ssl: false
+  timeout: 15s
+
+spi:
+  clk_pin: GPIO7
+  mosi_pin: GPIO9
+
+# The battery charger chip. It is only read, never changed: its two status
+# registers say whether USB power is connected.
+i2c:
+  - id: charger_bus
+    sda: GPIO39
+    scl: GPIO40
+    frequency: 100kHz
+    scan: false
+
+i2c_device:
+  - id: charger
+    i2c_id: charger_bus
+    address: 0x6B
+
+globals:
+  - id: shown_version      # the list version now on the screen (kept through sleep)
+    type: uint32_t
+    restore_value: yes
+    initial_value: '0'
+  - id: shown_page
+    type: int
+    restore_value: yes
+    initial_value: '1'
+  - id: misses             # checks in a row that got no answer
+    type: int
+    restore_value: yes
+    initial_value: '0'
+  - id: warned             # the no-contact warning is on the screen
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+  - id: white_run          # wake-ups in a row caused by the white buttons
+    type: int
+    restore_value: yes
+    initial_value: '0'
+  - id: whites_off         # the white buttons have been switched off (see on_boot)
+    type: bool
+    restore_value: yes
+    initial_value: 'false'
+  - id: want_page
+    type: int
+    restore_value: no
+    initial_value: '1'
+  - id: new_version
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: sleep_s
+    type: uint32_t
+    restore_value: no
+    initial_value: '1800'
+  - id: no_wifi            # this wake-up could not join the Wi-Fi
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: drew               # this wake-up sent a new picture to the screen
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: wake               # what the next check will give as its reason (see on_boot; 5 = already awake)
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: turn               # pages to move at the next check: +1 next, -1 previous
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: redraw             # the green button was pressed: redraw even if nothing has changed
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: by_button          # this wake-up was caused by a button
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: again              # a button was pressed while the display was busy: check once more
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: idle               # awake and waiting, with nothing in hand (only while kept awake)
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: sent_wake          # what the check now in hand reported
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: sent_turn
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: force
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: charger_08         # the charger chip's status registers, or -1 if they could not be read
+    type: int
+    restore_value: no
+    initial_value: '-1'
+  - id: charger_0a
+    type: int
+    restore_value: no
+    initial_value: '-1'
+
+output:
+  - platform: gpio
+    pin: GPIO21
+    id: battery_enable
+
+sensor:
+  - platform: adc
+    pin: GPIO1
+    id: battery_voltage
+    name: "Battery voltage"
+    attenuation: 12db
+    update_interval: never
+    filters:
+      - multiply: 2.0
+
+# The three buttons, for presses while the display is awake. A press that wakes
+# it from sleep is dealt with in on_boot above.
+binary_sensor:
+  - platform: gpio
+    id: key_green
+    pin:
+      number: GPIO3
+      mode: INPUT_PULLUP
+      inverted: true
+      allow_other_uses: true
+      ignore_strapping_warning: true
+    filters:
+      - delayed_on: 30ms
+    on_press:
+      - script.execute:
+          id: button
+          kind: 2
+  - platform: gpio
+    id: key_right
+    pin:
+      number: GPIO4
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+    on_press:
+      - script.execute:
+          id: button
+          kind: !lambda 'return ${white_buttons_swapped} ? 4 : 3;'
+  - platform: gpio
+    id: key_left
+    pin:
+      number: GPIO5
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+    on_press:
+      - script.execute:
+          id: button
+          kind: !lambda 'return ${white_buttons_swapped} ? 3 : 4;'
+
+font:
+  - file: "gfonts://Inter@700"
+    id: font_big
+    size: 34
+  - file: "gfonts://Inter@700"
+    id: font_small
+    size: 22
+
+image:
+  - platform: online_image
+    id: panel
+    url: "${board_url}/panel.png"
+    format: PNG
+    type: RGB565
+    buffer_size: 65536
+    update_interval: never
+    on_download_finished:
+      - lambda: |-
+          id(shown_version) = id(new_version);
+          id(shown_page) = id(want_page);
+          id(misses) = 0;
+          id(warned) = false;
+          id(drew) = true;
+      - component.update: epaper
+      - script.execute: finish
+    on_error:
+      - script.execute: no_contact
+
+display:
+  - platform: epaper_spi
+    id: epaper
+    model: Seeed-reTerminal-E1002
+    update_interval: never
+    lambda: |-
+      const auto WHITE = Color(255, 255, 255, 0);
+      const auto BLACK = Color(0, 0, 0, 0);
+      const auto RED = Color(255, 0, 0, 0);
+      if (id(warned)) {
+        it.fill(WHITE);
+        it.print(400, 160, id(font_big), RED, TextAlign::CENTER, "NO CONTACT WITH HOME ASSISTANT");
+        it.print(400, 225, id(font_small), BLACK, TextAlign::CENTER, "The deadline list cannot be shown.");
+        if (id(no_wifi)) {
+          it.print(400, 265, id(font_small), BLACK, TextAlign::CENTER, "The display could not join the Wi-Fi.");
+        } else {
+          it.print(400, 265, id(font_small), BLACK, TextAlign::CENTER, "The Wi-Fi works, but the app did not answer.");
+        }
+        it.print(400, 305, id(font_small), BLACK, TextAlign::CENTER, "Put that right, then press the green button.");
+      } else {
+        it.image(0, 0, id(panel));
+      }
+
+deep_sleep:
+  id: sleeper
+  run_duration: 4min          # safety net: never stay awake longer than this
+  sleep_duration: 30min
+  wakeup_pin:
+    number: GPIO3             # the green button
+    mode: INPUT_PULLUP
+    inverted: true
+    allow_other_uses: true
+    ignore_strapping_warning: true
+  wakeup_pin_mode: INVERT_WAKEUP
+
+script:
+  # Ask the Deadline board app. It answers "version  seconds-to-sleep  pages  page-to-show".
+  - id: ask_board
+    mode: restart
+    then:
+      - component.update: battery_voltage
+      - lambda: |-
+          // What this check reports. A button pressed from now on is for the next check.
+          id(sent_wake) = id(wake);
+          id(sent_turn) = id(turn);
+          id(force) = id(redraw);
+          id(wake) = 5;
+          id(turn) = 0;
+          id(redraw) = false;
+          id(again) = false;
+          // The charger chip's two status registers. The app works out from them
+          // whether USB power is connected.
+          uint8_t reg = 0;
+          id(charger_08) = id(charger).read_byte(0x08, &reg) ? reg : -1;
+          id(charger_0a) = id(charger).read_byte(0x0A, &reg) ? reg : -1;
+      - http_request.get:
+          url: !lambda |-
+            char url[400];
+            snprintf(url, sizeof(url),
+                     "${board_url}/check?id=${display_name}&view=${dashboard}&fw=13&page=%d&had=%lu&turn=%d&wake=%d"
+                     "&battery=%.2f&st=%d&bus=%d&keys=%d",
+                     id(shown_page), (unsigned long) id(shown_version), id(sent_turn), id(sent_wake),
+                     id(battery_voltage).state, id(charger_08), id(charger_0a), id(whites_off) ? 0 : 1);
+            return std::string(url);
+          capture_response: true
+          max_response_buffer_size: 256
+          on_response:
+            then:
+              - lambda: |-
+                  unsigned long v = 0, s = 0;
+                  int pages = 1, show = 0;
+                  int got = sscanf(body.c_str(), "%lu %lu %d %d", &v, &s, &pages, &show);
+                  if (response->status_code != 200 || got < 2 || v == 0) {
+                    id(new_version) = 0;
+                    return;
+                  }
+                  if (pages < 1) pages = 1;
+                  if (got < 4) {
+                    // An app older than 1.3 does not say which page to show: work it out here.
+                    show = id(shown_page) + id(sent_turn);
+                    if (v != id(shown_version) || id(sent_wake) < 2) show = 1;
+                    if (show > pages) show = 1;
+                    if (show < 1) show = pages;
+                  }
+                  if (show < 1 || show > pages) show = 1;
+                  id(want_page) = show;
+                  id(new_version) = v;
+                  id(sleep_s) = s;
+              - if:
+                  condition:
+                    lambda: 'return id(new_version) == 0;'
+                  then:
+                    - script.execute: no_contact
+                  else:
+                    - if:
+                        condition:
+                          lambda: |-
+                            return id(new_version) != id(shown_version)
+                                || id(want_page) != id(shown_page) || id(warned) || id(force);
+                        then:
+                          - online_image.set_url:
+                              id: panel
+                              url: !lambda |-
+                                char url[320];
+                                snprintf(url, sizeof(url),
+                                         "${board_url}/panel.png?id=${display_name}&view=${dashboard}&page=%d&v=%lu&n=%lu",
+                                         id(want_page), (unsigned long) id(new_version), (unsigned long) millis());
+                                return std::string(url);
+                        else:
+                          - lambda: 'id(misses) = 0;'
+                          - script.execute: finish
+          on_error:
+            then:
+              - script.execute: no_contact
+
+  # Wait for the screen to finish drawing. Then, if a button was pressed meanwhile,
+  # check again and act on it; otherwise sleep for as long as the app said.
+  # The app answers 0 seconds when "Keep the display awake" is switched on, so
+  # that it can be updated over Wi-Fi; the display then asks again each minute.
+  - id: finish
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return id(drew);'
+          then:
+            - delay: 2s
+            - wait_until:
+                condition:
+                  not:
+                    epaper_spi.is_updating: epaper
+                timeout: 120s
+            - delay: 3s
+          else:
+            - delay: 500ms          # nothing new to draw: back to sleep quickly
+      - lambda: 'id(drew) = false;'
+      - if:
+          condition:
+            # Not later than two and a half minutes after waking, so that the redraw is
+            # over before the four-minute safety net under deep_sleep cuts in.
+            lambda: 'return id(again) && (id(sleep_s) == 0 || millis() < 150000);'
+          then:
+            - script.execute: ask_board
+          else:
+            - if:
+                condition:
+                  lambda: 'return id(sleep_s) == 0;'
+                then:
+                  - deep_sleep.prevent: sleeper
+                  - lambda: 'id(idle) = true;'
+                  - delay: 60s
+                  - lambda: 'id(idle) = false;'
+                  - script.execute: ask_board
+                else:
+                  - deep_sleep.enter:
+                      id: sleeper
+                      sleep_duration: !lambda 'return id(sleep_s) * 1000;'
+
+  # A button pressed while the display is awake. kind: 2 green (refresh),
+  # 3 next page, 4 previous page. It is acted on as soon as the display is free.
+  - id: button
+    mode: single
+    parameters:
+      kind: int
+    then:
+      - lambda: |-
+          // The press that woke the display has been counted already.
+          if (id(by_button) && millis() < 1500) return;
+          if (kind == 2) {
+            id(redraw) = true;
+            id(white_run) = 0;
+            id(whites_off) = false;
+          } else if (kind == 3) {
+            id(turn) += 1;
+          } else {
+            id(turn) -= 1;
+          }
+          id(wake) = kind;
+          id(again) = true;
+      - if:
+          condition:
+            lambda: 'return id(idle) && id(again);'
+          then:
+            - lambda: 'id(idle) = false;'
+            - script.stop: finish
+            - script.execute: ask_board
+
+  # No answer. After six misses in a row (about three hours) say so on the screen,
+  # because an out-of-date list that looks current is worse than no list.
+  # Straight after being switched on or reset, the first miss says so at once.
+  - id: no_contact
+    mode: restart
+    then:
+      - lambda: 'id(misses) += 1;'
+      - if:
+          condition:
+            lambda: 'return id(misses) >= 6 && !id(warned);'
+          then:
+            - lambda: |-
+                id(warned) = true;
+                id(shown_version) = 0;
+            - component.update: epaper
+      - delay: 2s
+      - wait_until:
+          condition:
+            not:
+              epaper_spi.is_updating: epaper
+          timeout: 120s
+      - delay: 3s
+      - deep_sleep.enter:
+          id: sleeper
+          sleep_duration: 30min

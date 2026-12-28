@@ -1,0 +1,4 @@
+# Lets Home Assistant add this repository as an app repository.
+name: Deadline board
+url: "https://github.com/NaheemSays/deadline_display"
+maintainer: "NaheemSays"

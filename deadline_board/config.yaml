@@ -1,0 +1,55 @@
+name: "Deadline board"
+version: "1.9.0"
+slug: "deadline_board"
+description: "Keeps a deadline list and shows it on e-paper displays, TV screens and dashboards"
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8099
+panel_icon: "mdi:calendar-clock"
+panel_title: "Deadlines"
+panel_admin: false
+homeassistant_api: true
+ports:
+  8080/tcp: 8080
+ports_description:
+  8080/tcp: "Pictures and pages for the screens (read-only)"
+options:
+  office_days:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+  office_start: "07:00"
+  office_end: "19:00"
+  battery_minutes: 60
+  plugged_minutes: 10
+  this_week_days: 5
+  next_week_days: 7
+  hearing_fee_days: 28
+  tag_outline: 2
+  low_battery_volts: 3.5
+  editors: []
+  keep_display_awake: false
+  font: Terminus
+schema:
+  office_days:
+    - "list(mon|tue|wed|thu|fri|sat|sun)"
+  office_start: "match(^([01][0-9]|2[0-3]):[0-5][0-9]$)"
+  office_end: "match(^([01][0-9]|2[0-3]):[0-5][0-9]$)"
+  battery_minutes: "int(5,240)?"
+  plugged_minutes: "int(2,240)?"
+  this_week_days: "int(0,31)?"
+  next_week_days: "int(0,31)?"
+  hearing_fee_days: "int(0,90)?"
+  tag_outline: "int(1,4)?"
+  low_battery_volts: "float(3,4.2)"
+  editors:
+    - str
+  keep_display_awake: bool
+  font: "list(Terminus|DejaVu)?"

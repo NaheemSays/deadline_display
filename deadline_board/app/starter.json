@@ -1,0 +1,63 @@
+{
+ "about": [
+  "The deadline types a brand-new installation starts with: name, family, background, outline, short label.",
+  "An installation that already has a list keeps its own types whatever this file says.",
+  "To publish a barebones copy, cut 'types' down to the single row for Other and empty the two lists below.",
+  "first_types: what versions 1.0 and 1.1 started with.",
+  "changes: each is carried out once on an existing list. 'rename' gives a type a new name. Where the type",
+  "still has the family, background, outline and label in 'was', it is given those in 'now'. A change with",
+  "'family' and 'recolour' gives every type of that family the second colour wherever it has the first."],
+ "types": [
+  ["Liability decision time", "Pre-issue", "White", "Blue", "Liability"],
+  ["Portal deadline", "Pre-issue", "White", "Blue", "Portal"],
+  ["VD/Hire", "Pre-issue", "White", "Blue", "VD/Hire"],
+  ["Limitation", "Limitation", "Red", "Red", "Limitation"],
+  ["Defence", "Defence and directions", "Green", "Green", "Defence"],
+  ["Directions Questionnaire", "Defence and directions", "Green", "Green", "DQ"],
+  ["Court deadline", "Defence and directions", "Green", "Green", "Court"],
+  ["Agree locus plans", "Defence and directions", "Green", "Green", "Locus plans"],
+  ["Updated schedule", "Defence and directions", "Green", "Green", "Upd. schedule"],
+  ["Trial", "Trial and hearings", "Black", "Black", "Trial"],
+  ["CCMC hearing", "Trial and hearings", "Black", "Black", "CCMC"],
+  ["Application hearing", "Trial and hearings", "Black", "Black", "App. hearing"],
+  ["Stage 3 hearing", "Trial and hearings", "Black", "Black", "Stage 3"],
+  ["OIC hearing", "Trial and hearings", "Black", "Black", "OIC hearing"],
+  ["Other hearing", "Trial and hearings", "Black", "Black", "Hearing"],
+  ["Court fee", "Fees", "Blue", "Blue", "Fees"],
+  ["Witness statements", "Statements and disclosure", "Green", "Green", "Statements"],
+  ["Disclosure", "Statements and disclosure", "Green", "Green", "Disclosure"],
+  ["Medical", "Experts", "Gold", "Gold", "Medical"],
+  ["Expert report", "Experts", "Gold", "Gold", "Expert report"],
+  ["Questions to experts", "Experts", "Gold", "Gold", "Expert Qs"],
+  ["Responses from experts", "Experts", "Gold", "Gold", "Expert reply"],
+  ["Joint report", "Experts", "Gold", "Gold", "Joint report"],
+  ["Other", "Other", "White", "Black", "Other"]
+ ],
+ "first_types": ["Limitation", "Trial", "CCMC hearing", "Application hearing", "Other hearing", "Court fee", "Witness statements", "Disclosure", "Expert report", "Questions to experts", "Responses from experts", "Joint report", "Agree locus plans", "Updated schedule", "Other"],
+ "changes": [
+  {
+   "id": "1.5.0 Hire",
+   "type": "Hire",
+   "rename": "VD/Hire",
+   "was": ["Hire", "Blue", "Blue", "Hire"],
+   "now": ["Pre-issue", "White", "Blue", "VD/Hire"]
+  },
+  {
+   "id": "1.5.0 Agree locus plans",
+   "type": "Agree locus plans",
+   "was": ["Other", "White", "Black", "Locus plans"],
+   "now": ["Defence and directions", "Green", "Green", "Locus plans"]
+  },
+  {
+   "id": "1.5.0 Updated schedule",
+   "type": "Updated schedule",
+   "was": ["Other", "White", "Black", "Upd. schedule"],
+   "now": ["Defence and directions", "Green", "Green", "Upd. schedule"]
+  },
+  {
+   "id": "1.6.0 Experts",
+   "family": "Experts",
+   "recolour": {"Yellow": "Gold"}
+  }
+ ]
+}

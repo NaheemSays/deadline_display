@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+# what the tests and the pack builder write
+tests/.work/
+out/
+.DS_Store
