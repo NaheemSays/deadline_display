@@ -26,15 +26,6 @@ From this repository. Home Assistant fetches it without signing in, so this need
 
 From a copy of the files, which also works while the repository is private: download the pack from the latest release on GitHub, unzip it, and copy its `deadline_board` folder into Home Assistant's `addons` share, then install it from the app store's Local apps.
 
-## Moving an installation from a local copy to this repository
-
-Home Assistant treats the local copy and the copy from a repository as two different apps, each with its own data. The list does not move by itself.
-
-1. In the old app, open **Excel and backup** and choose **Download a backup**.
-2. Install and start the app from the repository.
-3. In the new app, open **Excel and backup** and restore the backup file.
-4. Check the list, then stop the old app. Change each display to the new app only if its address changed.
-
 ## Screens
 
 | Screen | How it connects | State |
