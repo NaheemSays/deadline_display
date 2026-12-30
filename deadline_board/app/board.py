@@ -2977,11 +2977,11 @@ class PageHandler(BaseHTTPRequestHandler):
                 '<label>Words in the deadline<input type="search" name="text" size="24" autocomplete="off"></label>'
                 '<label>Type<select name="type"><option value="">Every type</option>%s</select></label>'
                 '<label>Due from<input type="date" name="from"></label><label>Due to<input type="date" name="to"></label>'
-                '<button type="button" class="quiet showall">Show all</button> '
+                '<button type="button" class="quiet showall">Reset</button> '
                 '<p class="note"><span id="count"></span>. Select a column heading to sort by it. Filters and sorting '
                 'change this page only, not the displays.</p></form>'
                 '<p class="msg" id="filtered" hidden><span id="filtered-words"></span> '
-                '<button type="button" class="quiet showall">Show all</button></p>' % opts)
+                '<button type="button" class="quiet showall">Reset</button></p>' % opts)
 
     def several_dialog(self, keep, draft=None, show=False, problem=""):
         """The window that adds several deadlines for one case in one go, for someone who may change the list.

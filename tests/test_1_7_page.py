@@ -83,8 +83,12 @@ try:
         for pair in (("date", "Date due"), ("ref", "Case ref"), ("text", "Deadline"), ("n", "Type"), ("orig", "Original date"))))
     tools = re.search(r'<form class="card filter" id="filter" hidden>.*?</form>', home, re.S).group(0)
     ok("the filter has a box for the case, for words, for the type and for two dates",
-       all(('name="%s"' % name) in tools for name in ("ref", "text", "type", "from", "to")) and "Show all" in tools
+       all(('name="%s"' % name) in tools for name in ("ref", "text", "type", "from", "to"))
        and 'id="filtered" hidden' in home)
+    # Until December 2026 these two buttons said "Show all". The owner asked for "Reset".
+    ok("the button that clears the filter says Reset, in the filter and in the yellow line",
+       '<button type="button" class="quiet showall">Reset</button>' in tools
+       and home.count('class="quiet showall">Reset</button>') == 2 and "Show all" not in home)
     ok("the type filter offers the types in the list, by family, and no others",
        '<optgroup label="Experts"><option>Medical</option><option>Expert report</option>' in tools
        and "CCMC hearing" not in tools and tools.count("<option>") == len({i["type"] for i in live()}))
@@ -362,7 +366,7 @@ try:
         ok("part of a case reference is enough", set(shown(page)) == {"123401.001"}
            and "2 that are overdue or due today are hidden." in words(page, "#filtered-words"))
         page.click("#filtered button.showall")
-        ok("Show all brings everything back", len(shown(page)) == total and not page.is_visible("#filtered")
+        ok("Reset brings everything back", len(shown(page)) == total and not page.is_visible("#filtered")
            and page.input_value("#filter input[name=ref]") == "")
         page.fill("#filter input[name=text]", "REPORT  medical")
         ok("filter by words: every word must be there, in any order, whatever the capitals",
