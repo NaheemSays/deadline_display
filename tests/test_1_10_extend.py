@@ -313,6 +313,16 @@ try:
        code == 200 and "Add the hearing fee deadline too?" in page and "28 days earlier is <b>Wed 17.03.27</b>." in page
        and dt.date(2027, 4, 14) - dt.date(2027, 3, 17) == dt.timedelta(days=28)
        and dt.date(2027, 4, 14).strftime("%A") == "Wednesday" == dt.date(2027, 3, 17).strftime("%A"), (code, landed))
+    # Until December 2026 the deadline offered said only "Pay hearing fee". The owner asked for the longer wording.
+    offer = re.search(r'<form class="card offer".*?</form>', page, re.S).group(0)
+    filled = {k: html.unescape(v) for k, v in re.findall(r'<input[^>]* name="(date|ref|text)" value="([^"]*)"', offer)}
+    ok("the deadline offered is filled in as Pay hearing fee + complete Hearing Readiness checks",
+       filled == {"date": "2027-03-17", "ref": "123425.001", "text": "Pay hearing fee + complete Hearing Readiness checks"}, filled)
+    code, page, landed = fetch("/add", type="Court fee", **filled)
+    ok("... and accepting it saves it with those words in full, under Court fee",
+       code == 200 and [(i["date"], i["text"], i["type"]) for i in json.load(open(DATA + "/deadlines.json"))["items"]
+                        if i["ref"] == "123425.001" and i["type"] == "Court fee"]
+       == [("2027-03-17", "Pay hearing fee + complete Hearing Readiness checks", "Court fee")], landed)
 finally:
     app.terminate()
     app.wait()

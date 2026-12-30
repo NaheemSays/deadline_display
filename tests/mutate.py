@@ -106,6 +106,8 @@ FAULTS_1_10 = [
     ("stop", "no trial is offered its hearing fee deadline",
      '            due = dt.date.fromisoformat(trial["date"]) - dt.timedelta(days=days)\n        except OverflowError:\n',
      '            due = dt.date.fromisoformat(trial["date"]) - dt.timedelta(days=days * 400000)\n        except OverflowError:\n'),
+    ("stop", "the deadline offered with a trial goes back to its old, shorter wording",
+     'text="Pay hearing fee + complete Hearing Readiness checks"', 'text="Pay hearing fee"'),
 ]
 FAULTS = [("1_9_slow" if how == "slow" else "1_9", how, label, old, new) for how, label, old, new in FAULTS_1_9]
 FAULTS += [("1_10", how, label, old, new) for how, label, old, new in FAULTS_1_10]
