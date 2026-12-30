@@ -22,7 +22,7 @@ The project was built in a long Claude chat, one numbered pack at a time (1.0 to
 | `repository.yaml`, `README.md` | Make this a Home Assistant app repository, and its front page. |
 | `tests/` | The test suites. `python3 tests/run_all.py` runs them all. |
 | `tools/` | `release_notes.py` writes the text of a GitHub release. `keep_version.py` keeps a released version for the tests. `make_pack.sh` builds a zip for installing from a copy, which nobody needs now. |
-| `.github/workflows/release.yml` | Runs the quick tests on every push to main or a `claude/` branch, and releases a version on main that has no tag yet. |
+| `.github/workflows/release.yml` | Runs the quick tests on every pull request into main and after each merge, and releases a version on main that has no tag yet. |
 
 ## How the app works
 
@@ -69,12 +69,16 @@ python3 tests/mutate.py 1_10      # plant faults and check the tests notice
 - `TEST_APP=/path/to/app` tests another copy of the app folder, for example the one unzipped from a finished pack.
 - When a check in an old suite fails because the design has changed on purpose, change the check to say what is now intended, and say why in a comment. Do not delete it.
 
+## Changing main
+
+The owner wants main changed only by pull request, and only when the check `test` has passed. Never push to main directly, even if GitHub would let you.
+
 ## Releasing a version
 
 1. Set the new version in `deadline_board/config.yaml` and in `VERSION` in `board.py`. Home Assistant offers an update only when this number changes.
 2. Add an entry at the top of `CHANGELOG.md`: the version, the date, and what changed, in the owner's words. Keep `DOCS.md` and the app's `README.md` identical.
 3. Write the tests, run `python3 tests/run_all.py`, and plant faults for the new tests.
-4. Put it on main, once the owner agrees. Home Assistant offers the update from that moment: it does not wait for the release.
+4. Open a pull request into main, wait for its check `test` to pass, and merge it once the owner agrees. Home Assistant offers the update from that moment: it does not wait for the release.
 5. GitHub then runs the quick tests and publishes the release by itself, with the changelog entry as its text. Check that it did. If its tests fail there is no release, but Home Assistant still offers the update, so put it right at once.
 6. Once the version is released, run `python3 tools/keep_version.py`, so that the next version's tests can update from it.
 
