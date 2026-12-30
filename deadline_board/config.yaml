@@ -1,5 +1,5 @@
 name: "Deadline board"
-version: "1.10.0"
+version: "1.10.1"
 slug: "deadline_board"
 description: "Keeps a deadline list and shows it on e-paper displays, TV screens and dashboards"
 arch:

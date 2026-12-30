@@ -4,11 +4,11 @@
 #
 # The pack is written to out/, which git ignores. Before it builds anything it checks that the version numbers
 # agree, that Home Assistant can read the settings files, that the READ ME is for this version, and that the
-# display's file is still the one displays are running (display software 1.3). If the display's file is changed
+# display's file is still the one displays are running (display software 1.10.1). If the display's file is changed
 # on purpose, every display has to be loaded again: say so in the READ ME, and put the file's new sha256 here.
 set -e
 cd "$(dirname "$0")/.."
-DISPLAY_FILE_SHA256=421fb0f7b75149cfebe10dd4f93bf40c080346c736a3c81ac4c4d24f35ce4e0a
+DISPLAY_FILE_SHA256=9507286af4ce8e496cc1f3c3220c0f250ddcb9f3d51fb9cb3fa882ce281f4443
 B=deadline_board
 V=$(sed -n 's/^version: "\(.*\)"$/\1/p' $B/config.yaml)
 [ -n "$V" ] || { echo "no version in $B/config.yaml"; exit 1; }

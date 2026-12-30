@@ -144,7 +144,8 @@ ok("the list of changes has 1.9.0, dated Monday 14 December 2026",
    "## 1.9.0 (14 December 2026)" in log and log.split("## ")[1].startswith(NOW + " (") and "Two timings for a TV" in log and MON.strftime("%A") == "Monday")
 ok("the files the e-paper displays depend on are the same as in 1.8",
    all(open(APP + "/" + f, "rb").read() == open(V18 + "/" + f, "rb").read()
-       for f in ("colours.py", "workbook.py", "starter.json", "starter.barebones.json", "display/reterminal-e1002.yaml"))
+       for f in ("colours.py", "workbook.py", "starter.json", "starter.barebones.json"))
+   and kit.display_file_unchanged(APP, V18)          # but for its number, since 1.10.1
    and open(APP + "/../DOCS.md").read() == open(APP + "/../README.md").read())
 
 # =====================================================================================================

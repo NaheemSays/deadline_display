@@ -14,7 +14,8 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # name, what it covers. Newest first, so that a fault in the latest work shows soonest.
-SUITES = [("test_1_10_extend.py", "1.10: buttons that fill in the date of an extension"),
+SUITES = [("test_1_10_1_release.py", "1.10.1: the display software's new number, an update from 1.10.0"),
+          ("test_1_10_extend.py", "1.10: buttons that fill in the date of an extension"),
           ("smoke.py", "a brand-new installation, every page, a view-only user"),
           ("test_1_8_bands.py", "1.8: the four bands, their tabs and the next working day"),
           ("test_1_7_page.py", "1.7: fixed header, sorting and filtering, several deadlines at once"),

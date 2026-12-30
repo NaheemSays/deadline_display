@@ -17,7 +17,8 @@ import time
 import kit
 
 SRC = os.path.join(kit.ROOT, "deadline_board")
-SUITES = {"1_9": "test_1_9_tv_timings.py", "1_9_slow": "test_1_9_tv_timings_slow.py", "1_10": "test_1_10_extend.py"}
+SUITES = {"1_9": "test_1_9_tv_timings.py", "1_9_slow": "test_1_9_tv_timings_slow.py", "1_10": "test_1_10_extend.py",
+          "1_10_1": "test_1_10_1_release.py"}
 # suite, how, what the fault is, the text it replaces, the text it puts there
 FAULTS_1_9 = [
     ("quick", "the numbers set for a TV at a plain address are ignored",
@@ -109,8 +110,17 @@ FAULTS_1_10 = [
     ("stop", "the deadline offered with a trial goes back to its old, shorter wording",
      'text="Hearing fee + Readiness checks"', 'text="Pay hearing fee"'),
 ]
+FAULTS_1_10_1 = [
+    ("stop", "a display on display software 1.3 is told to load its software again",
+     'DISPLAY_SOFTWARE = 13\n', 'DISPLAY_SOFTWARE = 14\n'),
+    ("stop", "the log gives a display on 1.10.1 the old number",
+     'software = arg("sw") if re.fullmatch(', 'software = arg("sw") if False and re.fullmatch('),
+    ("stop", "whatever is sent as the display software's number goes into the log",
+     'if re.fullmatch(r"[0-9]{1,3}(\\.[0-9]{1,3}){1,2}", arg("sw")) else (', 'if arg("sw") else ('),
+]
 FAULTS = [("1_9_slow" if how == "slow" else "1_9", how, label, old, new) for how, label, old, new in FAULTS_1_9]
 FAULTS += [("1_10", how, label, old, new) for how, label, old, new in FAULTS_1_10]
+FAULTS += [("1_10_1", how, label, old, new) for how, label, old, new in FAULTS_1_10_1]
 
 only = sys.argv[1:]                                   # e.g. "1_10", to plant only that suite's faults
 caught = planted = 0

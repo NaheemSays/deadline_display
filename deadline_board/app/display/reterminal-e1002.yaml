@@ -1,4 +1,4 @@
-# Deadline display: Seeed reTerminal E1002. Display software 1.3, for app 1.3.
+# Deadline display: Seeed reTerminal E1002. Display software 1.10.1, for app 1.10.1.
 #
 # The display wakes on a timetable set by the Deadline board app, asks whether
 # the list has changed, redraws only if it has, and goes back to sleep. With
@@ -395,7 +395,7 @@ script:
           url: !lambda |-
             char url[400];
             snprintf(url, sizeof(url),
-                     "${board_url}/check?id=${display_name}&view=${dashboard}&fw=13&page=%d&had=%lu&turn=%d&wake=%d"
+                     "${board_url}/check?id=${display_name}&view=${dashboard}&fw=13&sw=1.10.1&page=%d&had=%lu&turn=%d&wake=%d"
                      "&battery=%.2f&st=%d&bus=%d&keys=%d",
                      id(shown_page), (unsigned long) id(shown_version), id(sent_turn), id(sent_wake),
                      id(battery_voltage).state, id(charger_08), id(charger_0a), id(whites_off) ? 0 : 1);

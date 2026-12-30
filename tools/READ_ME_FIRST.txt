@@ -1,6 +1,6 @@
-DEADLINE DISPLAY PACK 1.10
-==========================
-Monday 28 December 2026. It can be installed over pack 1.9 or any earlier pack, and
+DEADLINE DISPLAY PACK 1.10.1
+============================
+Wednesday 30 December 2026. It can be installed over pack 1.10 or any earlier pack, and
 includes everything that came with them.
 
 Follow the guide "Deadline display: deployment guide". This pack holds the files it refers to.
@@ -8,33 +8,33 @@ Follow the guide "Deadline display: deployment guide". This pack holds the files
   deadline_board\      The Home Assistant app. Copy this whole folder into Home Assistant's
                        "addons" share (guide, Part 1), replacing the one that is there.
 
-The project is now also kept on GitHub, with its tests:
+The project is kept on GitHub, with its tests, and this is the first version released there:
   https://github.com/NaheemSays/deadline_display
-The README and repository.yaml that earlier packs carried are kept there, so they are no
-longer in the pack.
 
 The display's settings file is inside the app:
   deadline_board\app\display\reterminal-e1002.yaml
 The app's Screens page hands it out with the screen's name and Home Assistant's address
-already filled in. It is unchanged since pack 1.3, so a display that already runs display
-software 1.3 needs nothing doing.
+already filled in.
 
-This pack changes one page of the app, Edit or extend, and what follows when a trial is
-entered with a mistyped year. Coming from pack 1.8 or 1.9, the picture sent to the
-e-paper displays is the same, and no display redraws because of the update. Coming from pack 1.7 or earlier, the picture changes as pack 1.8 changed it (the
-four bands and their tabs), and the display redraws at its next check.
+DISPLAYS DO NOT NEED LOADING AGAIN. The display software is now numbered 1.10.1, to match
+the app. Only its number has changed. A display that already runs display software 1.3 works
+as before.
 
-NEW IN 1.10
-  - Extension buttons. On the Edit or extend page, under "Record an agreed extension",
-    four buttons fill in the new date due: 7 days, 14 days, 21 days or 28 days after
-    the date now due.
-  - The page then says which day that is, and says so when it is a Saturday, a Sunday
-    or a bank holiday.
-  - Nothing is recorded until Extend is selected. A date can still be typed by hand.
-  - A date typed with the wrong year. A trial entered with a date in the first weeks of
-    the year 1 made the page that followed fail. That page now opens, and offers no
-    hearing fee deadline. A deadline entered with the year 9999 has only the buttons
-    whose dates exist.
+Coming from pack 1.8, 1.9 or 1.10, the picture sent to the e-paper displays is the same, and
+no display redraws because of the update. Coming from pack 1.7 or earlier, the picture
+changes as pack 1.8 changed it (the four bands and their tabs), and the display redraws at
+its next check.
+
+NEW IN 1.10.1
+  - Reset. The button that clears the filter above the list now says Reset. It said Show
+    all. It does what it did before.
+  - Hearing fee and readiness checks. When a trial is added, the deadline offered with it
+    is filled in as "Hearing fee + Readiness checks". It said "Pay hearing fee". Hearing
+    fee deadlines already in the list keep the words they have.
+  - The display software is numbered 1.10.1. The app's log says which software each
+    display runs.
+  - The app now has a licence, the Apache License 2.0, which Home Assistant itself uses:
+    deadline_board\LICENSE. The two fonts keep their own licences.
   - Full list: deadline_board\CHANGELOG.md, or the link at the foot of every page.
 
 UPDATING FROM AN EARLIER PACK
@@ -43,32 +43,24 @@ UPDATING FROM AN EARLIER PACK
   2. In Home Assistant: Settings, Apps, the app store, the three-dot menu, Check for updates.
   3. Open Deadline board and press Update.
      Do not uninstall the app: that deletes the deadline list.
-  4. Open Deadlines in the sidebar. The foot of the page should say Deadline board 1.10.0.
+  4. Open Deadlines in the sidebar. The foot of the page should say Deadline board 1.10.1.
   5. If the page still looks as it did, reload it: Ctrl+F5 on a PC, or close and reopen
      the Home Assistant app on a phone.
   6. Displays and TVs need nothing doing.
 
-USING THE BUTTONS
-  1. Open Deadlines and select "Edit or extend" beside the deadline.
-  2. Under "Record an agreed extension", select 7 days, 14 days, 21 days or 28 days.
-  3. Check the date that appears in "New date due" and the line beneath it.
-  4. Select Extend.
-
 AFTER UPDATING, CHECK
-  1. The foot of the Deadlines page says Deadline board 1.10.0.
-  2. "Edit or extend" beside any deadline shows the four buttons.
+  1. The foot of the Deadlines page says Deadline board 1.10.1.
+  2. The filter above the list has a button that says Reset.
 
 GOOD TO KNOW
-  - The days are counted from the date the deadline is now due, not from today. For a
-    deadline that has already been extended, that is its extended date.
-  - They are calendar days. The page says when the date is a Saturday, a Sunday or a
-    standard England and Wales bank holiday, but it does not move the date. Change it
-    by hand if the extension runs to another day.
-  - The app does not know about one-off bank holidays.
+  - Reset clears the filter only. A list sorted by a column stays in that order.
+  - On the e-paper display, "Hearing fee + Readiness checks" fits on its row. If that
+    deadline is extended, its row also shows the old date, and while it is in the This
+    week band the last word is cut off.
   - The TV pages and pictures on port 8080 need no sign-in, as before. Anyone on the
     office network who has the address can read them.
 
-VALUES YOU MUST FILL IN (NONE IS NEW IN 1.10)
+VALUES YOU MUST FILL IN (NONE IS NEW IN 1.10.1)
   1. wifi_ssid           in the ESPHome builder's Secrets (your 2.4 GHz Wi-Fi name),
                          only when display software is loaded onto a display
   2. wifi_password       in the ESPHome builder's Secrets, likewise
@@ -81,9 +73,9 @@ ONLY IF THE WHITE BUTTONS TURN THE PAGES THE WRONG WAY ROUND
   5. white_buttons_swapped   in the display file: change "false" to "true"
 
 NOT YET TRIED ON REAL DEVICES
-  The buttons were tried here in the Chrome browser, at the size of a PC screen and of a
-  phone, with scripts on and with scripts off. They were not tried inside your Home
-  Assistant or its phone app.
+  This version was tried here in the Chrome browser, not inside your Home Assistant or its
+  phone app. Display software 1.10.1 passes ESPHome's checks of its settings, but it was
+  not built into software or loaded onto a real display.
   Still untried from earlier packs: the TV timings on a real TV, how the red, amber and
   gold tabs look in the display's own inks, the reTerminal E1001 display file, and TRMNL
   devices.

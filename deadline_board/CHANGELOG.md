@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.1 (30 December 2026)
+
+- **Reset.** The button that clears the filter above the list now says Reset. It said Show all. It does what it did before, on the Deadlines page and on the Completed page.
+- **Hearing fee and readiness checks.** When a trial is added, the deadline offered with it is now filled in as Hearing fee + Readiness checks. It said Pay hearing fee. The words can still be changed before it is added. Hearing fee deadlines already in the list keep the words they have.
+- **The display's own software is now numbered 1.10.1**, to match the app. Only the number has changed. A display that already runs display software 1.3 works as before and does not need loading again. The app's log says which of the two a display runs.
+- The pictures sent to the displays are unchanged, so no display redraws because of this update.
+- **Licence.** The app now has one: the Apache License 2.0, which Home Assistant itself uses. The two fonts keep their own licences.
+- This is the first version released on GitHub.
+
 ## 1.10.0 (28 December 2026)
 
 - **Extension buttons.** On the Edit or extend page, under Record an agreed extension, four buttons fill in the new date due: 7 days, 14 days, 21 days or 28 days after the date now due. The page then says which day that is, and says so when it is a Saturday, a Sunday or a bank holiday. Nothing is recorded until Extend is selected, and a date can still be typed by hand.

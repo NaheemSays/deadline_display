@@ -120,7 +120,7 @@ STYLES = {
 }
 DEFAULT_STYLE = "terminus"
 TERMINUS_H = ["##...##"] * 4 + ["#######"] + ["##...##"] * 5      # its capital H at 16 pixels
-VERSION = "1.10.0"                 # the same as config.yaml and the first heading of CHANGELOG.md
+VERSION = "1.10.1"                 # the same as config.yaml and the first heading of CHANGELOG.md
 # A type's tag has a background and an outline, each one of TAG_COLOURS: the screen's six inks, or a
 # mixed colour made of two of them (colours.py).
 STARTER = os.path.join(HERE, "starter.json")
@@ -160,7 +160,10 @@ DEFAULT_OPTIONS = dict(office_days=["mon", "tue", "wed", "thu", "fri"], office_s
                        hearing_fee_days=28,
                        tag_outline=2, low_battery_volts=3.5, editors=[], keep_display_awake=False, font="Terminus")
 MAIN_DISPLAY = "deadline-display"
-DISPLAY_SOFTWARE = 13          # the display software that goes with this app: 13 means 1.3
+# What a display can do, as it reports in "fw": 13 since display software 1.3. It is not the display software's
+# version, which a display sends beside it, in "sw", from 1.10.1 on. Raise it only when a display has to be
+# loaded again: any display that reports less is then said to need it.
+DISPLAY_SOFTWARE = 13
 PAGE_BACK_SECONDS = 300        # a display left on a later page goes back to page 1 after this long
 CHART_MINUTES = 30             # a colour chart put on a display gives way to its list again after this long
 OLD_WEEK_TAB = "Orange"        # what the tab for this week started as in versions 1.6 and 1.7
@@ -1180,7 +1183,7 @@ class Board:
 
         seen: when it last asked. battery: volts. low: the warning is showing. view: its dashboard.
         power: "usb", "battery", or None if it did not say. charge: "charging", "full" or "".
-        wake: what woke it (a key of WAKES). fw: its display software (13 means 1.3), None if older.
+        wake: what woke it (a key of WAKES). fw: what it can do (13 since display software 1.3), None if older.
         keys: False once its white buttons have switched themselves off. due: when it should ask again.
         """
         return dict(seen=None, battery=None, low=False, view="", power=None, charge="", wake=None, fw=None,
@@ -2484,6 +2487,9 @@ class DisplayHandler(BaseHTTPRequestHandler):
                     pass
                 st, bus, wake = number("st", 0, 255), number("bus", 0, 255), number("wake", 0, 6)
                 fw, keys = number("fw", 1, 999), number("keys", 0, 1)
+                # its display software's version, for the log: 1.3 did not send one
+                software = arg("sw") if re.fullmatch(r"[0-9]{1,3}(\.[0-9]{1,3}){1,2}", arg("sw")) else (
+                    "%d.%d" % divmod(fw, 10) if fw else "before 1.3")
                 had, turn = number("had", 0, 0xFFFFFFFF), number("turn", -99, 99) or 0
                 d = b.checked_in(name, volts, dash, st, bus, wake, fw, None if keys is None else bool(keys))
                 v = b.view(dash, d["low"], screen)
@@ -2494,7 +2500,7 @@ class DisplayHandler(BaseHTTPRequestHandler):
                 line = "%d %d %d %d\n" % (v["version"], wait, len(v["pages"]), show)
                 LOG.info("%s asked (%s): software %s, woken by %s, battery %s V, power %s (charger %s %s), "
                          "showing %s, on page %d, turn %+d: %s", name, self.address_string(),
-                         ("%d.%d" % divmod(fw, 10)) if fw else "before 1.3", WAKES.get(wake, "not said"),
+                         software, WAKES.get(wake, "not said"),
                          d["battery"], d["power"] or "not said", "--" if st is None else "%02X" % st,
                          "--" if bus is None else "%02X" % bus,
                          "the colour chart" if v.get("chart") else dash or "every deadline", page, turn, line.strip())
@@ -3240,7 +3246,7 @@ class PageHandler(BaseHTTPRequestHandler):
                                '</a></p><p class="note">The file already holds this screen\'s name and Home Assistant\'s '
                                'address (%s).%s Load it onto the display with the ESPHome builder; the Wi-Fi name and '
                                'password stay in the builder\'s Secrets. A display already running display software 1.3 '
-                               'does not need it again.%s</p>'
+                               'or later does not need it again.%s</p>'
                                % (self.base, esc(name), shown, fill_in,
                                   " This file has not yet been tried on a real E1001." if sc["kind"] == "e1001" else ""))
                 elif how == "trmnl":

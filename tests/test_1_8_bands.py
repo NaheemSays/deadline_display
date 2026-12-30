@@ -402,7 +402,7 @@ for label, tab, want_tabs, noted in (("no colour chosen for this week's tab", No
 changes = json.load(open(APP + "/starter.json"))["changes"]
 ok("the starter file's one-off changes are the same four as in 1.7", [c["id"] for c in changes] == [c["id"] for c in json.load(open(V17 + "/starter.json"))["changes"]]
    and open(APP + "/starter.json").read() == open(V17 + "/starter.json").read()
-   and open(APP + "/display/reterminal-e1002.yaml").read() == open(V17 + "/display/reterminal-e1002.yaml").read()
+   and kit.display_file_unchanged(APP, V17)
    and open(APP + "/colours.py").read() == open(V17 + "/colours.py").read())
 
 # =====================================================================================================

@@ -27,6 +27,20 @@ FIXTURES = os.path.join(TESTS, "fixtures")
 FONTS = ("DejaVuSansCondensed-Bold.ttf", "TerminusTTF-Bold-4.49.3.ttf")
 
 
+def display_file_unchanged(app, old):
+    """True where the display's file in the folder app is the one in the folder old, whatever its number.
+
+    1.10.1 renumbered the display software from 1.3 to 1.10.1 at the owner's wish, in the two places given
+    here, and changed nothing else in it. Anything else that differs would mean loading every display again.
+    """
+    def read(folder):
+        with open(os.path.join(folder, "display", "reterminal-e1002.yaml"), encoding="utf-8") as f:
+            text = f.read()
+        return (text.replace("Display software 1.10.1, for app 1.10.1.", "Display software 1.3, for app 1.3.", 1)
+                .replace("&fw=13&sw=1.10.1&page=", "&fw=13&page=", 1))
+    return read(app) == read(old)
+
+
 def work(name):
     """A fresh, empty scratch folder of this name."""
     path = os.path.join(WORK, name)

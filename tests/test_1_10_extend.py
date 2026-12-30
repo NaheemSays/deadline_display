@@ -53,16 +53,19 @@ ok("the dates written into this test are what they say: each a Friday, 7 days ap
    and all(dt.date.fromisoformat(d).strftime("%A") == "Friday" for d, _ in FRIDAY.values()) and dt.date(2026, 12, 18).strftime("%A") == "Friday")
 config = yaml.safe_load(open(APP + "/../config.yaml", encoding="utf-8"))
 old_config = yaml.safe_load(open(V19 + "/../config.yaml", encoding="utf-8"))
-ok("version 1.10.0, with the same settings on the Configuration tab as 1.9",
-   config["version"] == "1.10.0" == board.VERSION and config["options"] == old_config["options"] and config["schema"] == old_config["schema"]
+ok("the same settings on the Configuration tab as 1.9",
+   config["version"] == kit.VERSION == board.VERSION and config["options"] == old_config["options"] and config["schema"] == old_config["schema"]
    and open(APP + "/../translations/en.yaml").read() == open(V19 + "/../translations/en.yaml").read())
 log = board.read_changes()
-ok("the list of changes starts with 1.10.0, dated Monday 28 December 2026, and still has 1.9.0 after it",
-   log.split("## ")[1].startswith("1.10.0 (28 December 2026)") and "Extension buttons" in log.split("## ")[1]
-   and log.split("## ")[2].startswith("1.9.0 (14 December 2026)") and dt.date(2026, 12, 28).strftime("%A") == "Monday")
+entries = log.split("## ")[1:]
+at = [e.split(" ")[0] for e in entries].index("1.10.0")
+ok("the list of changes has 1.10.0, dated Monday 28 December 2026, and 1.9.0 after it",
+   entries[at].startswith("1.10.0 (28 December 2026)") and "Extension buttons" in entries[at]
+   and entries[at + 1].startswith("1.9.0 (14 December 2026)") and dt.date(2026, 12, 28).strftime("%A") == "Monday")
 ok("the files the e-paper displays depend on are the same as in 1.9",
    all(open(APP + "/" + f, "rb").read() == open(V19 + "/" + f, "rb").read()
-       for f in ("colours.py", "workbook.py", "starter.json", "starter.barebones.json", "display/reterminal-e1002.yaml"))
+       for f in ("colours.py", "workbook.py", "starter.json", "starter.barebones.json"))
+   and kit.display_file_unchanged(APP, V19)          # but for its number, since 1.10.1
    and open(APP + "/../DOCS.md").read() == open(APP + "/../README.md").read())
 
 # =====================================================================================================
@@ -142,7 +145,7 @@ before = json.loads(raw)
 s2 = board.Store(path)
 after = json.load(open(path))
 ok("a list made by 1.9 opens in 1.10 with nothing changed but the version, and a copy of it as it was is kept",
-   made.stdout.strip() == "1.9.0" and after["app"] == "1.10.0" and open(path + ".before-1.10.0", "rb").read() == raw
+   made.stdout.strip() == "1.9.0" and after["app"] == kit.VERSION and open(path + ".before-" + kit.VERSION, "rb").read() == raw
    and {k: v for k, v in after.items() if k != "app"} == {k: v for k, v in before.items() if k != "app"}, made.stderr[-300:])
 raw2 = open(path, "rb").read()
 board.Store(path)
@@ -218,7 +221,7 @@ try:
     ok("the card says which date the buttons count from, and that nothing is recorded until Extend is selected",
        "Each fills in the date that many days after the date now due, Fri 18 December 2026. Nothing is recorded until you select Extend." in form
        and "<p>Extend by <a " in form and "The current date is kept as the original date." in form)
-    ok("the page says Deadline board 1.10.0", "Deadline board 1.10.0." in page)
+    ok("the page says which version it is", kit.FOOT in page)
 
     for n in (7, 14, 21, 28):
         box, links, note, _ = card(get("/edit?id=%d&by=%d" % (FID, n))[0])
@@ -274,9 +277,9 @@ try:
     page, landed = get("/edit?id=%d&by=14" % monday["id"])
     ok("nor is a completed deadline", "err=That deadline is not available to edit." in landed and 'id="extend"' not in page)
     for path in ("/", "/completed", "/history", "/excel", "/types", "/displays", "/pages", "/dashboards", "/changes"):
-        if "Deadline board 1.10.0." not in get(path)[0]:
+        if kit.FOOT not in get(path)[0]:
             break
-    ok("every page opens", "Deadline board 1.10.0." in get(path)[0], path)
+    ok("every page opens", kit.FOOT in get(path)[0], path)
     changes = get("/changes")[0]
     ok("the What changed page describes 1.10.0", "<h2>1.10.0 (28 December 2026)</h2>" in changes and "<b>Extension buttons.</b>" in changes)
 
@@ -344,7 +347,7 @@ finally:
     app.terminate()
     app.wait()
 text = open(DATA + "/app.log").read()
-ok("the app's log has no errors", "Deadline board 1.10.0 starting" in text and "Traceback" not in text, text[-600:])
+ok("the app's log has no errors", kit.STARTING in text and "Traceback" not in text, text[-600:])
 
 # =====================================================================================================
 print("PART 5: in a browser")

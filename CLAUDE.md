@@ -15,9 +15,10 @@ The project was built in a long Claude chat, one numbered pack at a time (1.0 to
 | `deadline_board/app/colours.py` | The six inks of the display and the sixteen colours mixed from pairs of them. |
 | `deadline_board/app/workbook.py` | The Excel export and import. |
 | `deadline_board/app/starter.json` | The deadline types a brand-new installation starts with, and the one-off changes applied to older lists. |
-| `deadline_board/app/display/reterminal-e1002.yaml` | The display's ESPHome file ("display software 1.3"). |
+| `deadline_board/app/display/reterminal-e1002.yaml` | The display's ESPHome file ("display software 1.10.1", which does what 1.3 did: only its number changed). |
 | `deadline_board/CHANGELOG.md` | What changed in each version, in the owner's words. The app shows it on its What changed page. |
 | `deadline_board/DOCS.md`, `README.md` | The app's documentation. The two files must be identical. |
+| `LICENSE`, `deadline_board/LICENSE` | The Apache License 2.0. The two files must be identical. |
 | `repository.yaml`, `README.md` | Make this a Home Assistant app repository, and its front page. |
 | `tests/` | The test suites. `python3 tests/run_all.py` runs them all. |
 | `tools/` | `make_pack.sh` builds the zip the owner installs from. `keep_version.py` keeps a released version for the tests. |
