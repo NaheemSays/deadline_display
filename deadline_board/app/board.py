@@ -3066,8 +3066,7 @@ class PageHandler(BaseHTTPRequestHandler):
                 ("a " + due.strftime("%A")) if due.weekday() >= 5 else bank_holiday(due))
         if fees:
             extra += " This case already has a fee deadline on %s." % ", ".join(uk(i["date"]) for i in fees)
-        fee = dict(date=due.isoformat(), ref=trial["ref"], text="Pay hearing fee + complete Hearing Readiness checks",
-                   type=store.fee_type())
+        fee = dict(date=due.isoformat(), ref=trial["ref"], text="Hearing fee + Readiness checks", type=store.fee_type())
         return ('<form class="card offer" method="post" action="%s/add">%s<h2>Add the hearing fee deadline too?</h2>'
                 '<p>The trial for <b>%s</b> is on <b>%s</b>. %d days earlier is <b>%s</b>.%s</p>%s'
                 '<button>Add hearing fee deadline</button> &nbsp; <a href="%s/%s">No thanks</a></form>'

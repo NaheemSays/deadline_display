@@ -313,16 +313,33 @@ try:
        code == 200 and "Add the hearing fee deadline too?" in page and "28 days earlier is <b>Wed 17.03.27</b>." in page
        and dt.date(2027, 4, 14) - dt.date(2027, 3, 17) == dt.timedelta(days=28)
        and dt.date(2027, 4, 14).strftime("%A") == "Wednesday" == dt.date(2027, 3, 17).strftime("%A"), (code, landed))
-    # Until December 2026 the deadline offered said only "Pay hearing fee". The owner asked for the longer wording.
+    # Until December 2026 the deadline offered said only "Pay hearing fee". The owner chose these words, which fit
+    # on one line of the display and of a TV: "Pay hearing fee + complete Hearing Readiness checks" was cut off.
     offer = re.search(r'<form class="card offer".*?</form>', page, re.S).group(0)
     filled = {k: html.unescape(v) for k, v in re.findall(r'<input[^>]* name="(date|ref|text)" value="([^"]*)"', offer)}
-    ok("the deadline offered is filled in as Pay hearing fee + complete Hearing Readiness checks",
-       filled == {"date": "2027-03-17", "ref": "123425.001", "text": "Pay hearing fee + complete Hearing Readiness checks"}, filled)
+    ok("the deadline offered is filled in as Hearing fee + Readiness checks",
+       filled == {"date": "2027-03-17", "ref": "123425.001", "text": "Hearing fee + Readiness checks"}, filled)
     code, page, landed = fetch("/add", type="Court fee", **filled)
     ok("... and accepting it saves it with those words in full, under Court fee",
        code == 200 and [(i["date"], i["text"], i["type"]) for i in json.load(open(DATA + "/deadlines.json"))["items"]
                         if i["ref"] == "123425.001" and i["type"] == "Court fee"]
-       == [("2027-03-17", "Pay hearing fee + complete Hearing Readiness checks", "Court fee")], landed)
+       == [("2027-03-17", "Hearing fee + Readiness checks", "Court fee")], landed)
+    # the words offered must be readable on a display: the end of a longer wording is cut off and shown as "..."
+    wording = filled["text"]
+    os.makedirs(WORK + "/fits")
+    fits = board.Store(WORK + "/fits/deadlines.json")
+    monday = dt.date(2026, 12, 14)
+    for n in (0, 1, 3, 9, 37):                            # today, the next working day, this week, next week, later
+        fits.add("Test", monday + dt.timedelta(days=n), "123426.001", wording, "Court fee")
+    drawn, real = [], board.Pen.fit
+    board.Pen.fit = lambda self, text, sizes, room: drawn.append((text, real(self, text, sizes, room)[0])) or real(self, text, sizes, room)
+    try:
+        screen = dict(board.screen_of(dict(kind="e1002")), title="All deadlines")
+        board.Board(fits, dict(font="Terminus"), today=monday).png(1, "device", "", False, False, screen, "white")
+    finally:
+        board.Pen.fit = real
+    ok("... and those words are drawn in full on the reTerminal E1002, however soon the deadline is",
+       [got for text, got in drawn if text == wording] == [wording] * 5, drawn)
 finally:
     app.terminate()
     app.wait()
