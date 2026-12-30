@@ -21,7 +21,8 @@ The project was built in a long Claude chat, one numbered pack at a time (1.0 to
 | `LICENSE`, `deadline_board/LICENSE` | The Apache License 2.0. The two files must be identical. |
 | `repository.yaml`, `README.md` | Make this a Home Assistant app repository, and its front page. |
 | `tests/` | The test suites. `python3 tests/run_all.py` runs them all. |
-| `tools/` | `make_pack.sh` builds the zip the owner installs from. `keep_version.py` keeps a released version for the tests. |
+| `tools/` | `release_notes.py` writes the text of a GitHub release. `keep_version.py` keeps a released version for the tests. `make_pack.sh` builds a zip for installing from a copy, which nobody needs now. |
+| `.github/workflows/release.yml` | Runs the quick tests on every push to main or a `claude/` branch, and releases a version on main that has no tag yet. |
 
 ## How the app works
 
@@ -73,8 +74,10 @@ python3 tests/mutate.py 1_10      # plant faults and check the tests notice
 1. Set the new version in `deadline_board/config.yaml` and in `VERSION` in `board.py`. Home Assistant offers an update only when this number changes.
 2. Add an entry at the top of `CHANGELOG.md`: the version, the date, and what changed, in the owner's words. Keep `DOCS.md` and the app's `README.md` identical.
 3. Write the tests, run `python3 tests/run_all.py`, and plant faults for the new tests.
-4. Rewrite `tools/READ_ME_FIRST.txt` for the new pack: what is new, the update steps, what to check, what was not tried. It is plain text, so it cannot mark anything in red: list every value the owner must fill in.
-5. Run `sh tools/make_pack.sh`. It checks the version numbers and settings files and writes `out/Deadline display pack X.Y.zip`. Unzip it and run the quick tests against it with `TEST_APP`.
+4. Put it on main, once the owner agrees. Home Assistant offers the update from that moment: it does not wait for the release.
+5. GitHub then runs the quick tests and publishes the release by itself, with the changelog entry as its text. Check that it did. If its tests fail there is no release, but Home Assistant still offers the update, so put it right at once.
 6. Once the version is released, run `python3 tools/keep_version.py`, so that the next version's tests can update from it.
 
-The owner installs a pack by copying its `deadline_board` folder into Home Assistant's `addons` share and pressing Update. Home Assistant can also install straight from this repository, but only while the repository is public. The owner keeps a step-by-step deployment guide outside this repository: when behaviour changes, say what the guide needs to say.
+Since 30 December 2026 the owner installs from this repository, which has to stay public for that, and presses Update in Home Assistant. No zip pack is needed. If one is ever wanted, rewrite `tools/READ_ME_FIRST.txt` for the version, listing every value the owner must fill in, and run `sh tools/make_pack.sh`.
+
+The owner keeps a step-by-step deployment guide outside this repository: when behaviour changes, say what the guide needs to say.

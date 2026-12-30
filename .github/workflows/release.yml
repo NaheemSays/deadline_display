@@ -1,0 +1,57 @@
+# Runs the quick tests on every change to main or to a working branch and, when main holds a version that has not been released yet,
+# publishes that version as a GitHub release. The release's text is the version's entry in CHANGELOG.md.
+#
+# Home Assistant does not wait for this: it offers an update as soon as the new version number is on main. So
+# run all the tests, the two long suites included, before a new version is put on main.
+name: Test and release
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install what the app and the tests need
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow openpyxl pyyaml playwright
+          "$RUNNER_TEMP/venv/bin/playwright" install --with-deps chromium
+      - name: Run the quick tests
+        run: '"$RUNNER_TEMP/venv/bin/python" tests/run_all.py quick'
+
+  release:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Release this version, unless it has been released already
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 tools/release_notes.py --version)
+          # 0: the version has a tag, so it is out already. 2: it has none. Anything else: GitHub did not answer.
+          found=0
+          git ls-remote --exit-code --tags origin "refs/tags/$version" || found=$?
+          if [ "$found" = 0 ]; then
+            echo "$version is released already: nothing to do."
+            exit 0
+          fi
+          [ "$found" = 2 ] || exit "$found"
+          python3 tools/release_notes.py > "$RUNNER_TEMP/notes.md"
+          gh release create "$version" --target "$GITHUB_SHA" --title "Deadline board $version" --notes-file "$RUNNER_TEMP/notes.md"

@@ -13,7 +13,8 @@ A Home Assistant app that keeps a list of deadlines and shows it on e-paper disp
 | `LICENSE` | The licence, Apache 2.0. The app's folder holds a copy, so that it goes with the pack. |
 | `repository.yaml` | Lets Home Assistant add this repository as an app repository. |
 | `tests/` | The test suites. `python3 tests/run_all.py` runs them all. Every case reference and name in them is invented. |
-| `tools/` | `make_pack.sh` builds the zip pack for installing from a copy of the files. |
+| `tools/` | `release_notes.py` writes the text of a GitHub release. `make_pack.sh` builds a zip pack for installing from a copy of the files. |
+| `.github/workflows/release.yml` | Tests every change to main and publishes each new version as a GitHub release. |
 | `CLAUDE.md` | Notes for working on the project with Claude Code: how it fits together, its rules, how to test and release. |
 
 ## Installing
@@ -24,7 +25,7 @@ From this repository. Home Assistant fetches it without signing in, so this need
 2. Install **Deadline board**, start it, and open **Deadlines** in the sidebar.
 3. Open the **Screens** page and connect a screen as it describes.
 
-From a copy of the files, which also works while the repository is private: download the pack from the latest release on GitHub, unzip it, and copy its `deadline_board` folder into Home Assistant's `addons` share, then install it from the app store's Local apps.
+From a copy of the files, which also works while the repository is private: download **Source code (zip)** from the latest release on GitHub, unzip it, and copy its `deadline_board` folder into Home Assistant's `addons` share, then install it from the app store's Local apps.
 
 ## Screens
 
