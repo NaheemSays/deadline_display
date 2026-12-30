@@ -14,7 +14,7 @@ A Home Assistant app that keeps a list of deadlines and shows it on e-paper disp
 | `repository.yaml` | Lets Home Assistant add this repository as an app repository. |
 | `tests/` | The test suites. `python3 tests/run_all.py` runs them all. Every case reference and name in them is invented. |
 | `tools/` | `release_notes.py` writes the text of a GitHub release. `make_pack.sh` builds a zip pack for installing from a copy of the files. |
-| `.github/workflows/release.yml` | Tests every change to main and publishes each new version as a GitHub release. |
+| `.github/workflows/release.yml` | Tests every pull request into main and publishes each new version as a GitHub release. |
 | `CLAUDE.md` | Notes for working on the project with Claude Code: how it fits together, its rules, how to test and release. |
 
 ## Installing

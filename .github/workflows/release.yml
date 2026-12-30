@@ -1,20 +1,25 @@
-# Runs the quick tests on every change to main or to a working branch and, when main holds a version that has not been released yet,
-# publishes that version as a GitHub release. The release's text is the version's entry in CHANGELOG.md.
+# Runs the quick tests on every pull request into main and again once it is merged. When main then holds a version
+# that has not been released yet, publishes it as a GitHub release, with its entry in CHANGELOG.md as the text.
 #
-# Home Assistant does not wait for this: it offers an update as soon as the new version number is on main. So
-# run all the tests, the two long suites included, before a new version is put on main.
+# The repository's rules for main (Settings, Rules, Rulesets) take changes only by pull request, and only when the
+# job called "test" has passed. Do not rename that job without changing the rule: nothing could then be merged.
+#
+# Home Assistant does not wait for the release: it offers an update as soon as the new version number is on main.
+# So run all the tests, the two long suites included, before a new version is merged.
 name: Test and release
 
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: release
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
