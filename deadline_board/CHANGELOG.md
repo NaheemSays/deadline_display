@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.2 (31 December 2026)
+
+- **Restoring a completed deadline works again.** Restore, beside a deadline on the Completed page, opened the Excel and backup page with the message Choose a backup file first, and the deadline stayed completed. It now goes back to the list with its date, its original date if it was extended, and its type. This had been wrong since version 1.5.0. Nothing was lost by it: every such deadline is still on the Completed page and can be restored now.
+- Restoring a whole backup works as before.
+- The display's own software is unchanged (1.10.1), and so are the pictures sent to the displays.
+
 ## 1.10.1 (30 December 2026)
 
 - **Reset.** The button that clears the filter above the list now says Reset. It said Show all. It does what it did before, on the Deadlines page and on the Completed page.

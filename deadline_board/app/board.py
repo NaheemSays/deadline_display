@@ -120,7 +120,7 @@ STYLES = {
 }
 DEFAULT_STYLE = "terminus"
 TERMINUS_H = ["##...##"] * 4 + ["#######"] + ["##...##"] * 5      # its capital H at 16 pixels
-VERSION = "1.10.1"                 # the same as config.yaml and the first heading of CHANGELOG.md
+VERSION = "1.10.2"                 # the same as config.yaml and the first heading of CHANGELOG.md
 # A type's tag has a background and an outline, each one of TAG_COLOURS: the screen's six inks, or a
 # mixed colour made of two of them (colours.py).
 STARTER = os.path.join(HERE, "starter.json")
@@ -3676,7 +3676,7 @@ class PageHandler(BaseHTTPRequestHandler):
                              'history. Download one before a big change, or to move everything to another installation. '
                              'Excel carries the deadlines and types only.</p>'
                              '<a class="button" href="%s/backup.json" download>Download a backup</a></div>'
-                             '<form class="card" method="post" action="%s/restore" enctype="multipart/form-data" '
+                             '<form class="card" method="post" action="%s/restore-backup" enctype="multipart/form-data" '
                              'onsubmit="return confirm(\'Replace everything in this installation with the content of the '
                              'backup file?\')"><h2>Restore from a backup</h2><p>Replaces everything here with the content '
                              'of a backup file. The list as it is now is set aside in the app\'s data folder first.</p>'
@@ -3695,7 +3695,7 @@ class PageHandler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path.strip("/")
         length = int(self.headers.get("Content-Length") or 0)
         if length > UPLOAD_LIMIT:
-            return self.go("excel" if path in ("import", "restore") else "", err="That is too large to accept.")
+            return self.go("excel" if path in ("import", "restore-backup") else "", err="That is too large to accept.")
         body = self.rfile.read(length)
         kind = self.headers.get("Content-Type", "")
         upload = kind.startswith("multipart/form-data")
@@ -3761,7 +3761,7 @@ class PageHandler(BaseHTTPRequestHandler):
                         return self.go("excel", err="Choose a workbook to import first.")
                     worked, message = import_workbook(b, self.user, data, name or "the workbook")
                     return self.go("excel", **({"msg": message} if worked else {"err": message}))
-                if path == "restore":
+                if path == "restore-backup":          # "restore" is a completed deadline, further down
                     name, data = uploaded_file(kind, body) if upload else (None, None)
                     if not data:
                         return self.go("excel", err="Choose a backup file first.")
