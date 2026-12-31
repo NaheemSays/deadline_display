@@ -7,7 +7,14 @@ import os
 import re
 import shutil
 import sys
+import time
 import zipfile
+
+# Every test runs between 12:00 and 13:00 on today's date, whatever the real time, by way of a made-up time zone that
+# the apps it starts take over. A display is told to sleep an hour only while there is an hour of the day left: run
+# after 11 in the evening, the tests of that used to fail with nothing wrong in the app.
+os.environ["TZ"] = "TEST%+d" % (time.gmtime().tm_hour - 12)
+time.tzset()
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TESTS = os.path.join(ROOT, "tests")

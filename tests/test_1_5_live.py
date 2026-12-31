@@ -116,15 +116,16 @@ try:
 
     # ---- backup and restore
     excel = page("/excel")
-    ok("the Excel page offers a backup and a restore", "backup.json" in excel and "/restore" in excel)
+    # Since 1.10.2 a backup has an address of its own: it shared /restore with the button for a completed deadline.
+    ok("the Excel page offers a backup and a restore", "backup.json" in excel and 'action="/restore-backup"' in excel)
     status, raw = get(PAGE, "/backup.json", WHO)
     whole = json.loads(raw)
     ok("the backup holds the list, its types and its dashboards", len(whole["items"]) == 7 and len(whole["types"]) == 25
        and whole["app"] == kit.VERSION and [d["key"] for d in whole["dashboards"]] == ["money", "pre"])
     post("/add", date="2026-12-30", ref="123450.001", text="Added after the backup", type="Other")
-    where = upload("/restore", "backup.json", raw)
+    where = upload("/restore-backup", "backup.json", raw)
     ok("restoring the backup puts the list back as it was", "msg=Restored" in where and "Added after the backup" not in page("/"), where)
-    where = upload("/restore", "wrong.json", b"[1, 2, 3]")
+    where = upload("/restore-backup", "wrong.json", b"[1, 2, 3]")
     ok("a file that is not a backup is refused", "err=That file is not a backup" in where, where)
 
     # ---- Screens page and display files
